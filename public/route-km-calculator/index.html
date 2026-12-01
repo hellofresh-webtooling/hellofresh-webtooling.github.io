@@ -204,7 +204,7 @@ async function tomtom(pts){
 const osrmPts=pts=>osrm(pts.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';'));
 async function calc(r){
   const label=`Route ${r.nr}`;
-  const list=r.all.filter(x=>!x.hub);
+  const list=r.all;
   if(!list.length) throw new Error('Geen stops gevonden (alleen hub-regels).');
   const geo=await geocodeAll(list,label);
   const miss=list.filter((_,i)=>!geo[i]);
