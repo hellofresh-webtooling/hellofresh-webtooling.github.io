@@ -103,7 +103,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
   <p class="foot" id="mapInfo" style="margin:8px 0 0"></p>
 </section>
 </div>
-  <p class="foot">Adressen: PDOK (BAG). Laadstations: OpenStreetMap (© OpenStreetMap-bijdragers), aangevuld met gecontroleerde locaties. Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
+  <p class="foot">Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst; coördinaten uit Open Charge Map (CC BY 4.0), Rijkswaterstaat-hectometerpalen (PDOK) en OpenStreetMap (© OpenStreetMap-bijdragers). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -328,37 +328,51 @@ $('engine').addEventListener('change',()=>{syncEng();try{localStorage.setItem('r
 $('ttkey').addEventListener('change',()=>{try{localStorage.setItem('rc:ttkey',$('ttkey').value.trim())}catch{}});
 $('clear').addEventListener('click',()=>{$('paste').value='';$('out').innerHTML='';status('');routes=[];drawStops(false)});
 // ---- kaart & laadstations ----
-const FALLBACK=[
-  {id:'hazepad',name:'Fastned Hazepad (N36, Vriezenveen)',lat:52.43380865,lon:6.62946012},
-  {id:'haerst',name:'Fastned Haerst (A28, Zwolle)',lat:52.54646689,lon:6.16822564},
-  {id:'dekkersland',name:'Fastned Dekkersland (A28, Staphorst)',lat:52.62472468,lon:6.20824882},
-  {id:'lageveen',name:'Fastned Lageveen (A28, De Wolden)',lat:52.67933468,lon:6.35902423},
-  {id:'panjerd',name:'Fastned Panjerd (A28, De Wolden)',lat:52.68298323,lon:6.36944784},
-  {id:'zwinderscheveld',name:'Fastned Zwinderscheveld (A37)',lat:52.71641197,lon:6.64321401},
-  {id:'hetveen',name:'Fastned Het Veen (A50, Heerde)',lat:52.39554378,lon:6.01341394},
-  {id:'bornheim',name:'Fastned Bornheim (A28, Wezep)',lat:52.45152109,lon:5.97757844}];
+const FN_KNOWN=[{"n":"Aalscholver","r":"A6","lat":52.43605,"lon":5.425},{"n":"Akermaat","r":"A9","lat":52.49863,"lon":4.69879},{"n":"Alblasserdam","r":"A15","lat":51.85062,"lon":4.6798},{"n":"Bijleveld","r":"","lat":52.07937,"lon":4.98123},{"n":"Bloemheuvel","r":"A12","lat":52.0499,"lon":5.46156},{"n":"Blommendaal","r":"A27","lat":51.9119,"lon":4.98484},{"n":"Bodegraven","r":"A12","lat":52.04,"lon":4.70607},{"n":"Bornheim","r":"A28","lat":52.45152,"lon":5.97758},{"n":"Bospoort","r":"A4","lat":52.16278,"lon":4.55405},{"n":"Bovenboer","r":"A32","lat":52.75347,"lon":6.18679},{"n":"Broerdijk","r":"A7","lat":52.71174,"lon":5.02896},{"n":"Buttervliet","r":"A29","lat":51.73703,"lon":4.41024},{"n":"Coosenhoek","r":"N57","lat":51.87061,"lon":4.18043},{"n":"De Brink","r":"A50","lat":52.17085,"lon":6.0258},{"n":"De Horn","r":"A7","lat":52.73907,"lon":5.02918},{"n":"De Hucht","r":"A1","lat":52.18574,"lon":5.89077},{"n":"De Keizer","r":"A27","lat":51.74661,"lon":4.92181},{"n":"De Knoest","r":"A27","lat":52.01427,"lon":5.12238},{"n":"De Kroon","r":"","lat":52.01601,"lon":5.12085},{"n":"De Poel","r":"","lat":52.06394,"lon":5.61194},{"n":"De Slenk","r":"A50","lat":52.00771,"lon":5.81224},{"n":"De Somp","r":"A50","lat":52.16846,"lon":6.0281},{"n":"De Veenen","r":"A30","lat":52.06429,"lon":5.60896},{"n":"De Vink","r":"A20","lat":51.96607,"lon":4.58884},{"n":"De Vonken","r":"A7","lat":53.03242,"lon":6.02103},{"n":"De Walden","r":"A7","lat":53.0293,"lon":6.02006},{"n":"De Watering","r":"A8","lat":52.44227,"lon":4.85503},{"n":"De Weeren","r":"A32","lat":52.91562,"lon":5.98238},{"n":"De Zuidpunt","r":"A16","lat":51.7349,"lon":4.63267},{"n":"Dekkersland","r":"A28","lat":52.62472,"lon":6.20825},{"n":"Den Bout","r":"A15","lat":51.83224,"lon":4.88122},{"n":"Den Hoek","r":"A16","lat":51.6626,"lon":4.678},{"n":"Den Ruygen Hoek-Oost","r":"A4","lat":52.25826,"lon":4.68596},{"n":"Den Ruygen Hoek-West","r":"A4","lat":52.26144,"lon":4.68626},{"n":"Eemakker","r":"A27","lat":52.26425,"lon":5.25596},{"n":"Eigenblok","r":"A15","lat":51.84907,"lon":5.19141},{"n":"Ellerbrug","r":"A2","lat":51.22063,"lon":5.80908},{"n":"Elsgeest","r":"A44","lat":52.19817,"lon":4.47159},{"n":"Fustweg","r":"","lat":52.38515,"lon":4.66172},{"n":"GelreDome","r":"Batavierenweg 29","lat":51.96467,"lon":5.89236},{"n":"Geulenkamp","r":"A18","lat":51.93964,"lon":6.18151},{"n":"Hackelaar","r":"A1","lat":52.32207,"lon":5.08443},{"n":"Haerst","r":"A28","lat":52.54647,"lon":6.16823},{"n":"Hazeldonk-Oost","r":"A16","lat":51.49786,"lon":4.74325},{"n":"Hazeldonk-West","r":"A16","lat":51.50006,"lon":4.74101},{"n":"Hazepad","r":"N36","lat":52.43381,"lon":6.62946},{"n":"Hellevliet","r":"A12","lat":52.08154,"lon":4.98294},{"n":"Het Lonnekermeer","r":"A1","lat":52.28143,"lon":6.85287},{"n":"Het Veen","r":"A50","lat":52.39554,"lon":6.01341},{"n":"Hoezaar","r":"A58","lat":51.54878,"lon":4.52901},{"n":"Hoge Kwel","r":"A7","lat":52.85731,"lon":5.02146},{"n":"Hogenhoorn","r":"","lat":52.01195,"lon":4.31547},{"n":"Hondsiep","r":"A73","lat":51.68351,"lon":5.89367},{"n":"Honswijck","r":"A1","lat":52.31988,"lon":5.0776},{"n":"Jutphaas","r":"A2","lat":52.01765,"lon":5.06824},{"n":"Knorrestein","r":"A12","lat":52.05153,"lon":4.43678},{"n":"Knuvelkes","r":"A2","lat":50.78602,"lon":5.72781},{"n":"Kruisoord","r":"A7","lat":52.58123,"lon":4.97791},{"n":"Labbegat","r":"A59","lat":51.69363,"lon":5.01346},{"n":"Lageveen","r":"A28","lat":52.67933,"lon":6.35902},{"n":"Lemsterhop","r":"A6","lat":52.81846,"lon":5.74234},{"n":"Lepelaar","r":"Lepelaar 1","lat":52.43287,"lon":5.42299},{"n":"Lokkant","r":"A73","lat":51.68375,"lon":5.89129},{"n":"Maatveld","r":"A20","lat":51.96788,"lon":4.58908},{"n":"Mandelan","r":"A32","lat":53.12924,"lon":5.80465},{"n":"Mastpolder","r":"A58","lat":51.54763,"lon":4.53055},{"n":"Meedenertol","r":"A7","lat":53.18091,"lon":6.93363},{"n":"Middelsloot","r":"A7","lat":52.54599,"lon":4.95731},{"n":"Mienscheer","r":"A7","lat":53.16158,"lon":6.29362},{"n":"Molenkamp","r":"A15","lat":51.84748,"lon":5.19078},{"n":"Ooiendonk","r":"A2","lat":51.55638,"lon":5.36184},{"n":"Oudenhorst","r":"A12","lat":52.05117,"lon":5.46401},{"n":"Overbroek","r":"A15","lat":51.9216,"lon":5.60332},{"n":"Paardeweide","r":"A32","lat":52.75154,"lon":6.18947},{"n":"Palmpol","r":"A1","lat":52.16298,"lon":5.5364},{"n":"Panjerd","r":"A28","lat":52.68298,"lon":6.36945},{"n":"Patiel","r":"A2","lat":50.777,"lon":5.72922},{"n":"Peulwijk-Oost","r":"A4","lat":52.00918,"lon":4.31202},{"n":"Portland","r":"A15","lat":51.86262,"lon":4.45983},{"n":"Prinses Máximaplein","r":"","lat":52.05521,"lon":4.39111},{"n":"Ravensewetering","r":"Ravensewetering 1","lat":52.04992,"lon":5.12219},{"n":"Roode Til","r":"A7","lat":53.18202,"lon":6.93102},{"n":"Sandelingen-Oost","r":"A16","lat":51.83475,"lon":4.62099},{"n":"Selnisse","r":"A58","lat":51.49875,"lon":3.77227},{"n":"Steelhoven","r":"A59","lat":51.67652,"lon":4.82723},{"n":"Streepland","r":"A16","lat":51.69069,"lon":4.65757},{"n":"Swentibold","r":"A2","lat":51.01095,"lon":5.80035},{"n":"Tussenhoek","r":"N57","lat":51.87017,"lon":4.18226},{"n":"Twaalfmaat","r":"A9","lat":52.50028,"lon":4.70263},{"n":"Varakker","r":"A15","lat":51.92395,"lon":5.60524},{"n":"Velder","r":"A2","lat":51.5592,"lon":5.35678},{"n":"Vliedberg","r":"A58","lat":51.48431,"lon":3.85084},{"n":"Vrijenban","r":"A13","lat":51.98341,"lon":4.39285},{"n":"Vundelaar","r":"A1","lat":52.20904,"lon":6.09302},{"n":"Wellerzand","r":"A6","lat":52.78437,"lon":5.75928},{"n":"Witte Molen","r":"A28","lat":53.14809,"lon":6.60434},{"n":"Zwinderscheveld","r":"A37","lat":52.71641,"lon":6.64321}];
+const FN_MISSING=[{"n":"'t Haasje","r":"A2"},{"n":"'t Hol","r":"A17"},{"n":"'t Veentje","r":"A27"},{"n":"Aurora","r":"A4"},{"n":"Baarveld","r":"N33"},{"n":"Biervliet","r":"Middenweg"},{"n":"Bisde","r":"A2"},{"n":"Bolder","r":"A1"},{"n":"Bosserhof","r":"A2"},{"n":"Carpool Arnhem-Noord","r":""},{"n":"Carpool Gilze","r":"Nerhoven 40"},{"n":"De Abt","r":"A6"},{"n":"De Andel","r":"A12"},{"n":"De Beerze","r":"A67"},{"n":"De Buunderkamp","r":"A12"},{"n":"De Fendert","r":"A59"},{"n":"De Forten","r":"A12"},{"n":"De Gagel","r":"A50"},{"n":"De Geffense Barriere","r":"A59"},{"n":"De Horne","r":""},{"n":"De Mieden","r":"A31"},{"n":"De Mussels","r":""},{"n":"De Paal","r":""},{"n":"De Poppe","r":""},{"n":"De Schaars","r":""},{"n":"De Slaag","r":"A1"},{"n":"De Tille","r":"A59"},{"n":"Dikke Linde","r":"A7"},{"n":"Dorpshellen","r":""},{"n":"Drielander","r":"A28"},{"n":"Galgeveld","r":"A27"},{"n":"Ganzenven","r":"A50"},{"n":"Graafsebaan","r":"Graafsebaan 59"},{"n":"Groote Bleek","r":"A2"},{"n":"Groote Veldblokken","r":"Groote Veldblokken 111"},{"n":"Haarrijn","r":"A2"},{"n":"Han Stijkel","r":"A6"},{"n":"Hendriksbos","r":"A28"},{"n":"Hespelaar","r":"A59"},{"n":"Het Anker","r":"A2"},{"n":"Het Gevlocht","r":"A67"},{"n":"Het Goor","r":"A67"},{"n":"Het Veelsveld","r":"A1"},{"n":"Kalix Berna","r":"A27"},{"n":"Keizershof","r":"A17"},{"n":"Kloosters","r":"A58"},{"n":"Kriekampen","r":"A58"},{"n":"Laerd","r":"A7"},{"n":"Lingehorst","r":"A2"},{"n":"Meelakkers","r":"A67"},{"n":"Meiberg","r":"A2"},{"n":"Midden Peelweg","r":"Middenpeelweg 6"},{"n":"Neerduist","r":"A1"},{"n":"Nieuwerbrug","r":"Molendijk"},{"n":"Nijlanderveld","r":""},{"n":"Oeienbosch","r":""},{"n":"Oeijenbraak","r":""},{"n":"Oude Riet","r":"A7"},{"n":"Peelerveld","r":""},{"n":"Peulwijk West","r":"A4"},{"n":"Poort van Groningen","r":""},{"n":"Ridderkerk","r":"A15"},{"n":"Roevenpeel","r":"A2"},{"n":"Ruwiel","r":"A2"},{"n":"Ruyven","r":"A13"},{"n":"Sandelingen-West","r":"A16"},{"n":"Scheiwijk","r":"Scheilijn 10"},{"n":"Smalhorst","r":"A28"},{"n":"Smarpot","r":"Akkrum"},{"n":"Smokkelpad","r":"N36"},{"n":"Sonse Heide","r":"A50"},{"n":"Stadionweg","r":"Stadionweg 19"},{"n":"Steenenhoek","r":"A15"},{"n":"Stille Wald","r":""},{"n":"Struik","r":"A1"},{"n":"Tafelbergweg","r":"Tafelbergweg 4"},{"n":"Tienbaan","r":"A76"},{"n":"Tolnegen","r":"A1"},{"n":"Veenborg","r":"A7"},{"n":"Venlose Heide","r":"A67"},{"n":"Vliete","r":"A58"},{"n":"Voetpomp","r":"Voetpomp 1"},{"n":"Vossedal","r":"A15"},{"n":"Weerbroek","r":""},{"n":"Wildinghe","r":"A7"},{"n":"Willemsbos","r":"A28"},{"n":"Zalkerbroek","r":"N50"},{"n":"Zeyerveen","r":""}];
+const FN_TOTAL=FN_KNOWN.length+FN_MISSING.length;
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-const QL='[out:json][timeout:30];(nwr["amenity"="charging_station"]["operator"~"Fastned",i](50.70,3.30,53.60,7.25);nwr["amenity"="charging_station"]["brand"~"Fastned",i](50.70,3.30,53.60,7.25););out center tags;';
+const BB='(50.70,3.30,53.60,7.25)';
+const nn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/fast\s*ned/g,'').replace(/verzorgingsplaats|carpool/g,'').replace(/[^a-z]/g,'');
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const dist=(a,b)=>{const R=6371e3,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-async function loadFastned(){
-  try{const c=JSON.parse(localStorage.getItem('rc:fastned')||'null');if(c&&Date.now()-c.t<14*864e5&&c.list.length) return {list:c.list,src:'osm-cache'}}catch{}
+const known=()=>FN_KNOWN.map(k=>({id:'fn:'+k.n,name:'Fastned '+k.n+(k.r?' ('+k.r+')':''),lat:k.lat,lon:k.lon,src:'bekend'}));
+async function overpass(ql){
   for(const u of OVERPASS){
-    try{
-      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),35000);
-      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(QL),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
-      clearTimeout(tm);if(!r.ok) continue;
-      const j=await r.json();const out=[];
-      for(const e of j.elements||[]){
-        const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon;if(lat==null) continue;
-        const p={lat,lon,name:(e.tags?.name&&/fastned/i.test(e.tags.name)?e.tags.name:'Fastned'+(e.tags?.name?' '+e.tags.name:'')),id:'osm'+e.type[0]+e.id};
-        if(!out.some(o=>dist(o,p)<150)) out.push(p);
-      }
-      if(out.length){try{localStorage.setItem('rc:fastned',JSON.stringify({t:Date.now(),list:out}))}catch{}return {list:out,src:'osm'}}
-    }catch{}
+    try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
+      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      clearTimeout(tm);if(r.ok) return (await r.json()).elements||[]}catch{}
   }
-  return {list:[],src:'none'};
+  return null;
 }
-let map=null,chLayer=null,stopLayer=null,chargers=FALLBACK.slice();
+// Zoekt de ontbrekende officiële Fastned-locaties zelf op in OpenStreetMap
+async function loadFastned(){
+  try{const c=JSON.parse(localStorage.getItem('rc:fastned2')||'null');if(c&&Date.now()-c.t<14*864e5) return c}catch{}
+  const names=FN_MISSING.map(m=>reEsc(m.n).replace(/[- ]/g,'[- ]?')).join('|');
+  const ql=`[out:json][timeout:60];(nwr["amenity"="charging_station"]["operator"~"Fastned",i]${BB};nwr["amenity"="charging_station"]["brand"~"Fastned",i]${BB};nwr["highway"~"^(services|rest_area)$"]["name"~"^(verzorgingsplaats |carpool )?(${names})$",i]${BB};nwr["amenity"="parking"]["name"~"^(carpool )?(${names})$",i]${BB};);out center tags;`;
+  const els=await overpass(ql);
+  if(!els) return {t:0,found:[],extra:[],notFound:FN_MISSING.map(m=>m.n),failed:true};
+  const pts=els.map(e=>({lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name||'',ch:e.tags?.amenity==='charging_station'})).filter(p=>p.lat!=null);
+  const found=[],notFound=[];
+  for(const m of FN_MISSING){
+    const k=nn(m.n);
+    const hitC=pts.find(p=>p.ch&&nn(p.name).includes(k));
+    const hitR=hitC||pts.find(p=>!p.ch&&nn(p.name)===k);
+    if(hitR){
+      // ligt er een Fastned-laadpunt binnen 600 m van de verzorgingsplaats? Neem dan dat punt (preciezer)
+      const near=!hitC&&pts.filter(p=>p.ch&&dist(p,hitR)<600).sort((a,b)=>dist(a,hitR)-dist(b,hitR))[0];
+      const p=hitC||near||hitR;
+      found.push({id:'fn:'+m.n,name:'Fastned '+m.n+(m.r?' ('+m.r+')':''),lat:p.lat,lon:p.lon,src:(hitC||near)?'osm':'benadering'});
+    }else notFound.push(m.n);
+  }
+  const all=[...known(),...found];
+  const extra=[];
+  for(const p of pts.filter(p=>p.ch)) if(![...all,...extra].some(o=>dist(o,p)<700)) extra.push({id:'osm:'+p.lat.toFixed(5)+','+p.lon.toFixed(5),name:/fastned/i.test(p.name)?p.name:'Fastned'+(p.name?' '+p.name:''),lat:p.lat,lon:p.lon,src:'osm-extra'});
+  const res={t:Date.now(),found,extra,notFound};
+  try{localStorage.setItem('rc:fastned2',JSON.stringify(res))}catch{}
+  return res;
+}
+let map=null,chLayer=null,stopLayer=null,chargers=known();
 function posLabel(r,after){
   const n=r.all.length;
   if(after<0) return 'aan het begin';
@@ -376,7 +390,7 @@ function popupHtml(ch){
       <button data-padd="${esc(ch.id)}">Toevoegen aan berekening</button>`;
   }
   const g=`https://www.google.com/maps/search/?api=1&query=${ch.lat.toFixed(6)},${ch.lon.toFixed(6)}`;
-  return `<div class="ppop"><b>⚡ ${esc(ch.name)}</b><div class="muted" data-padr>Adres opzoeken…</div><div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
+  return `<div class="ppop"><b>⚡ ${esc(ch.name)}</b>${ch.src==='benadering'?'<div class="muted">Locatie bij benadering (verzorgingsplaats uit OpenStreetMap)</div>':''}<div class="muted" data-padr>Adres opzoeken…</div><div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
 }
 function posOptions(r){
   const n=r.all.length,o=[`<option value="-1">Aan het begin</option>`];
@@ -424,10 +438,13 @@ if(window.L){
   map=L.map('map',{scrollWheelZoom:true}).setView([52.25,5.6],7);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   drawChargers();
-  $('mapInfo').textContent='Fastned-stations laden…';
-  loadFastned().then(({list,src})=>{
-    if(list.length){chargers=[...list,...FALLBACK.filter(f=>!list.some(o=>dist(o,f)<800))];drawChargers()}
-    $('mapInfo').textContent=src==='none'?`Kon de volledige Fastned-lijst niet laden; ${chargers.length} bekende stations in de regio getoond. Probeer het later opnieuw.`:`${chargers.length} Fastned-stations getoond (bron: OpenStreetMap${src==='osm-cache'?', bewaard':''}).`;
+  $('mapInfo').textContent=`${chargers.length} van ${FN_TOTAL} Fastned-locaties getoond; ontbrekende locaties worden opgezocht…`;
+  loadFastned().then(res=>{
+    chargers=[...known(),...res.found,...res.extra];drawChargers();
+    const onList=FN_KNOWN.length+res.found.length, approx=res.found.filter(f=>f.src==='benadering').length;
+    let t=res.failed?`${onList} van ${FN_TOTAL} officiële Fastned-locaties getoond. Opzoeken van de overige lukte nu niet (OpenStreetMap niet bereikbaar); probeer het later opnieuw.`
+      :`${onList} van ${FN_TOTAL} officiële Fastned-locaties op de kaart${approx?` (${approx} bij benadering)`:''}${res.extra.length?`, plus ${res.extra.length} extra uit OpenStreetMap`:''}.`;
+    $('mapInfo').innerHTML=esc(t)+(!res.failed&&res.notFound.length?` <details style="margin-top:4px"><summary>${res.notFound.length} locaties niet gevonden in OpenStreetMap</summary>${esc(res.notFound.join(', '))}</details>`:'');
   });
 }else{$('mapInfo').textContent='Kaart kon niet laden (geen internet?). De calculator werkt wel.'}
 window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
