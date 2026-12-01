@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route km-calculator</title>
+<style>
+:root{--lime:#91C11E;--green:#046A38;--cream:#FAF7EF;--ink:#14261a;--muted:#5b6b5f;--line:#e3e0d4;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
+header h1{margin:0;font-size:24px}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:900px;margin:auto;padding:20px max(4vw,16px)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+textarea{width:100%;min-height:220px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #cfcab9;border-radius:8px}
+input{width:100%;font:16px inherit;padding:9px 10px;border:1px solid #cfcab9;border-radius:8px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:600 16px inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--lime);color:#10240f;cursor:pointer;min-height:44px}
+button.sec{background:#fff;border:1px solid #cfcab9}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#status{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.5em}
+h2{margin:0;font-size:19px;color:var(--green)}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big div{flex:1 1 150px;background:var(--cream);border-radius:10px;padding:10px 12px}
+.big b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;color:var(--green);white-space:nowrap}
+.big span{font-size:13px;color:var(--muted)}
+.warn{background:#fff4e0;border:1px solid #f0cf94;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.err{background:#fde8eb;border:1px solid #f3b6c0;border-radius:10px;padding:10px 12px;margin-top:12px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700}
+.foot{font-size:12px;color:var(--muted)}
+.eng{margin-top:10px}select{width:100%;font:16px inherit;padding:9px 10px;border:1px solid #cfcab9;border-radius:8px;background:#fff}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--muted);vertical-align:middle}
+.cmp{font-size:14px;margin:10px 0 0;color:var(--muted)}
+.corr{display:block;color:#b86e00;font-weight:600}
+.legact{display:block;margin-top:4px}
+.legact a,button.link{font:inherit;font-size:13px;color:var(--green);background:none;border:0;padding:0;min-height:0;text-decoration:underline;cursor:pointer}
+.fix{display:flex;gap:6px;margin-top:6px}.fix input{width:110px;padding:6px 8px;font-size:16px}
+button.small{min-height:36px;padding:6px 10px;font-size:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Route km-calculator</h1>
+  <p>Plak een of meer ritlijsten. Je krijgt per route de kilometers.</p>
+</header>
+<main>
+  <section class="card">
+    <textarea id="paste" placeholder="Plak hier de ritlijst(en) uit het routesysteem."></textarea>
+    <p class="foot" style="margin:8px 0 0">Er wordt alleen gerekend met de adressen die je plakt, in de geplakte volgorde. Staat de hub in de lijst, dan telt die mee op de plek waar hij staat.</p>
+    <div class="eng">
+      <label for="engine">Routeplanner</label>
+      <select id="engine">
+        <option value="osrm">OSRM (gratis, geen sleutel nodig)</option>
+        <option value="tomtom">TomTom (sleutel nodig)</option>
+        <option value="both">Beide – TomTom en OSRM vergelijken</option>
+      </select>
+      <div id="keyRow" class="hidden">
+        <label for="ttkey">TomTom API-sleutel</label>
+        <input id="ttkey" type="password" autocomplete="off" placeholder="plak hier je sleutel van developer.tomtom.com">
+        <p class="foot" style="margin:4px 0 0">De sleutel wordt alleen in deze browser bewaard, niet in het bestand of op de website.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="go">Bereken km</button>
+      <button id="clear" class="sec">Leegmaken</button>
+    </div>
+    <div id="status"></div>
+  </section>
+  <div id="out"></div>
+  <p class="foot">Adressen: PDOK (BAG). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PDOK='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+const OSRM='https://router.project-osrm.org';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=(m,d=2)=>(m/1000).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=s=>{const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)} u ${String(m%60).padStart(2,'0')}`:`${m} min`};
+const status=t=>$('status').textContent=t;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
+
+// ---- uitlezen ----
+function stopNumber(d){
+  if(!d) return '';
+  if(d.length<=3) return String(+d);
+  for(const k of [3,2,1]){const x=d.slice(-k);if(d.slice(0,-k).endsWith(x.padStart(4,'0'))) return String(+x)}
+  return String(+d.slice(-2));
+}
+function splitAddr(raw){
+  const a=raw.replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').replace(/[\s,]+$/,'').trim();
+  const m=a.match(/^(.*?)\s+(\d{1,5})\s*([A-Za-z])?\s*(?:[-\/]\s*([A-Za-z0-9]{1,6}))?$/);
+  if(!m) return null;
+  let [,street,nr,letter='',add='']=m;
+  if(!letter&&/^[A-Za-z]$/.test(add)){letter=add;add=''}
+  return {street:street.trim(),nr,letter:letter.toUpperCase(),add};
+}
+const PC=/(\d{4})\s?([A-Za-z]{2})(?![A-Za-z])/;
+function parseRuiam(text){
+  const ms=[...text.matchAll(/RUIAM-(\d{6})-(\d{2,6})-([A-Z]{0,3}\d+)/g)],out=[];
+  ms.forEach((m,i)=>{
+    const head=i===0?text.slice(0,m.index):text.slice(ms[i-1].index+ms[i-1][0].length,m.index);
+    const tail=text.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:text.length);
+    const nm=head.replace(/\s+$/,'').match(/(\d+)\s*:\s*([^:\n]*)$/);
+    const st=tail.match(/^\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]*?)\s*\n/);
+    const body=st?tail.slice(st[0].length):tail;
+    const pc=body.match(PC);if(!pc) return;
+    const a=splitAddr(body.slice(0,pc.index));if(!a) return;
+    const cm=body.slice(pc.index+pc[0].length).match(/^\s*([^,]*?)\s*,\s*NL/);
+    out.push({route:m[2],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
+      city:cm?cm[1].replace(/\s+/g,' ').trim():'',hub:m[3]==='9999'||/^hub\b/i.test(nm?nm[2]:'')});
+  });
+  return out;
+}
+function parsePlain(text){
+  const out=[];
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim().replace(/^\d+[.)]\s+/,''),pc=line.match(PC);if(!pc) continue;
+    const a=splitAddr(line.slice(0,pc.index));if(!a||/^\d+$/.test(a.street)) continue;
+    out.push({route:'lijst',num:String(out.length+1),...a,pc:(pc[1]+pc[2]).toUpperCase(),
+      city:((line.slice(pc.index+pc[0].length).match(/^\s*,?\s*([^,]*)/)||[])[1]||'').trim(),hub:false});
+  }
+  return out;
+}
+function buildRoutes(text){
+  let s=parseRuiam(text);if(!s.length) s=parsePlain(text);
+  const by=new Map();for(const x of s){if(!by.has(x.route)) by.set(x.route,[]);by.get(x.route).push(x)}
+  return [...by].map(([nr,l])=>({nr,all:l,stops:l.filter(x=>!x.hub)}));
+}
+
+// ---- adressen ----
+async function pdok(q){
+  let r;
+  try{r=await fetch(`${PDOK}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=weergavenaam,centroide_ll,straatnaam,postcode`)}
+  catch{throw new Error('Geen verbinding met de adresdienst. Open je de tool in het voorbeeldvenster van Claude? Dat venster mag niet op internet. Download index.html en open het in Chrome/Edge, of zet het op Netlify.')}
+  if(!r.ok) throw new Error('Adresdienst gaf fout '+r.status);
+  const d=(await r.json()).response.docs[0];if(!d) return null;
+  const [lon,lat]=d.centroide_ll.match(/POINT\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
+  return {lon,lat,found:d.weergavenaam,street:d.straatnaam,pc:d.postcode};
+}
+const same=(a,b)=>{const x=norm(a),y=norm(b);return !x||!y||x===y||x.includes(y)||y.includes(x)||x.slice(0,6)===y.slice(0,6)};
+async function geocode(s){
+  const base=`postcode:${s.pc} AND huisnummer:${s.nr}`;
+  let g=(s.letter&&await pdok(`${base} AND huisletter:${s.letter}`))||await pdok(base),warn='';
+  if(g&&!same(g.street,s.street)){
+    const alt=await pdok(`${s.street} ${s.nr}${s.letter} ${s.city}`);
+    if(alt&&same(alt.street,s.street)){warn=`postcode ${s.pc} hoort bij ${g.found}; gerekend met ${alt.found}`;g=alt}
+    else warn=`straat klopt niet met postcode, gevonden: ${g.found}`;
+  }
+  if(!g) g=await pdok(`${s.street} ${s.nr}${s.letter} ${s.city}`);
+  return g?{...g,warn}:null;
+}
+async function geocodeAll(list,label){
+  const res=[];let done=0;const q=list.map((_,i)=>i);
+  await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();res[i]=await geocode(list[i]);status(`${label}: adressen ${++done}/${list.length}`)}}));
+  return res;
+}
+
+// ---- route ----
+async function osrm(coords){
+  for(let t=0;t<3;t++){
+    try{
+      const r=await fetch(`${OSRM}/route/v1/driving/${coords}?overview=false`);
+      if(r.status===429||r.status>=500) throw new Error('druk ('+r.status+')');
+      const j=await r.json();if(j.code!=='Ok') throw new Error(j.message||j.code);
+      return j.routes[0];
+    }catch(e){if(t===2) throw new Error('Routedienst niet bereikbaar: '+e.message);await new Promise(z=>setTimeout(z,1500*(t+1)))}
+  }
+}
+const TT='https://api.tomtom.com/routing/1/calculateRoute/';
+async function tomtom(pts){
+  const key=$('ttkey').value.trim();
+  if(!key) throw new Error('Vul eerst je TomTom API-sleutel in (bij Routeplanner).');
+  const locs=pts.map(p=>`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`).join(':');
+  for(let t=0;t<3;t++){
+    let r;
+    try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=summaryOnly&computeTravelTimeFor=none`)}
+    catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
+    if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat.');
+    if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
+    const j=await r.json();
+    if(!j.routes||!j.routes[0]) throw new Error('TomTom gaf geen route: '+(j.error?.description||j.detailedError?.message||r.status));
+    const rt=j.routes[0];
+    return {distance:rt.summary.lengthInMeters,duration:rt.summary.travelTimeInSeconds,
+      legs:rt.legs.map(l=>({distance:l.summary.lengthInMeters,duration:l.summary.travelTimeInSeconds}))};
+  }
+  throw new Error('TomTom is druk. Probeer het zo opnieuw.');
+}
+const osrmPts=pts=>osrm(pts.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';'));
+async function calc(r){
+  const label=`Route ${r.nr}`;
+  const geo=await geocodeAll(r.all,label);
+  const miss=r.all.filter((_,i)=>!geo[i]);
+  if(miss.length) throw new Error('Adres niet gevonden: '+miss.map(s=>`${s.street} ${s.nr}${s.letter} (${s.pc})`).join('; '));
+  const pts=r.all.map((s,i)=>({...geo[i],isHub:s.hub,label:s.hub?'Hub':(s.num||String(i+1)),text:`${s.street} ${s.nr}${s.letter}${s.add?'-'+s.add:''}, ${s.city}`}));
+  if(pts.length<2) throw new Error('Te weinig adressen om een afstand te berekenen.');
+  const heen=pts[0].isHub&&pts.length>2, hub=pts[pts.length-1].isHub&&pts.length>2;
+  status(`${label}: km berekenen…`);
+  const eng=$('engine').value;
+  const rt=eng==='osrm'?await osrmPts(pts):await tomtom(pts);
+  let alt=null;
+  if(eng==='both'){try{const o=await osrmPts(pts);alt={total:o.distance}}catch(e){alt={err:e.message}}}
+  const legs=rt.legs,z={distance:0,duration:0};
+  const hubLeg=hub?legs[legs.length-1]:z, outLeg=heen?legs[0]:z;
+  return {pts,legs,total:rt.distance,totalT:rt.duration,pc4First:(r.stops[0]||r.all[0]).pc.slice(0,4),pc4Last:(r.stops[r.stops.length-1]||r.all[0]).pc.slice(0,4),
+    outD:outLeg.distance,outT:outLeg.duration,heen,
+    stopsD:rt.distance-hubLeg.distance-outLeg.distance,stopsT:rt.duration-hubLeg.duration-outLeg.duration,
+    hubD:hubLeg.distance,hubT:hubLeg.duration,hasHub:!!hub,eng:eng==='osrm'?'osrm':'tomtom',alt};
+}
+function card(r){
+  if(r.err) return `<section class="card"><h2>Route ${esc(r.nr)}</h2><div class="err">⚠ ${esc(r.err)}</div></section>`;
+  if(!r.res) return `<section class="card"><h2>Route ${esc(r.nr)} · ${r.stops.length} stops</h2><p class="foot">Bezig met berekenen…</p></section>`;
+  const x=r.res,v=view(x);let cum=0;
+  const last=x.pts.length-1;
+  const rows=x.pts.map((p,i)=>{let d=i?x.legs[i-1].distance:0;
+    if(i===1&&x.heen) d+=v.cOut; if(i===last&&x.hasHub) d+=v.cHub; cum+=d;
+    return `<tr><td>${esc(p.label)}</td><td>${esc(p.text)}${p.warn?' ⚠':''}</td><td class="n">${i?km(d):'–'}</td><td class="n">${km(cum)}</td></tr>`}).join('');
+  const w=x.pts.filter(p=>p.warn);
+  const engName=x.eng==='tomtom'?'TomTom':'OSRM';
+  const altLine=x.alt?(x.alt.err?`<p class="foot">OSRM ter vergelijking: niet gelukt (${esc(x.alt.err)})</p>`:
+    `<p class="cmp">Ter vergelijking: OSRM <b>${km(x.alt.total,1)} km</b> (${(x.alt.total>=x.total?'+':'−')}${km(Math.abs(x.alt.total-x.total),1)} km t.o.v. TomTom, zonder correcties)</p>`):'';
+  return `<section class="card"><h2>Route ${esc(r.nr)} · ${r.stops.length} stops <span class="pill">${engName}</span></h2>
+    <div class="big">
+      ${x.heen?legBox(r,'heen','hub → eerste stop',v.out,v.cOut,x.outT,x.pts[0],x.pts[1],x.pc4First):''}
+      <div><b>${km(x.stopsD,1)} km</b><span>alleen de stops · ${dur(x.stopsT)}</span></div>
+      ${x.hasHub?legBox(r,'terug','laatste stop → hub',v.hub,v.cHub,x.hubT,x.pts[last-1],x.pts[last],x.pc4Last):''}
+      ${x.heen||x.hasHub?`<div><b>${km(v.total,1)} km</b><span>totaal · ${dur(x.totalT)}${v.cOut||v.cHub?' · incl. correctie':''}</span></div>`:''}
+    </div>
+    ${altLine}
+    ${w.length?`<div class="warn"><b>Controleer:</b><br>${w.map(p=>`Stop ${esc(p.label)}: ${esc(p.warn)}`).join('<br>')}</div>`:''}
+    <details><summary>Per stop</summary><table><thead><tr><th>Stop</th><th>Adres</th><th class="n">km</th><th class="n">totaal</th></tr></thead><tbody>${rows}</tbody></table></details>
+  </section>`;
+}
+let routes=[];
+const corrGet=(k)=>{try{return +(localStorage.getItem('corr:'+k)||0)}catch{return 0}};
+const corrSet=(k,v)=>{try{v?localStorage.setItem('corr:'+k,String(Math.round(v))):localStorage.removeItem('corr:'+k)}catch{}};
+function view(x){
+  const cOut=x.heen?corrGet(x.eng+':heen:'+x.pc4First):0, cHub=x.hasHub?corrGet(x.eng+':terug:'+x.pc4Last):0;
+  return {cOut,cHub,out:x.outD+cOut,hub:x.hubD+cHub,total:x.total+cOut+cHub};
+}
+function legBox(r,dir,label,val,corr,t,a,b,pc4){
+  const i=routes.indexOf(r);
+  const g=`https://www.google.com/maps/dir/?api=1&origin=${a.lat.toFixed(6)},${a.lon.toFixed(6)}&destination=${b.lat.toFixed(6)},${b.lon.toFixed(6)}&travelmode=driving`;
+  return `<div><b>${km(val,1)} km</b><span>${label} · ${dur(t)}</span>
+    ${corr?`<span class="corr">gecorrigeerd ${corr>0?'+':'−'}${km(Math.abs(corr),1)} km (postcodegebied ${esc(pc4)})</span>`:''}
+    <span class="legact"><a href="${g}" target="_blank" rel="noopener">check Google Maps</a> · <button class="link" data-fix="${dir}" data-i="${i}">aanpassen</button>${corr?` · <button class="link" data-reset="${dir}" data-i="${i}">herstel</button>`:''}</span>
+    <span class="fix hidden" id="fix-${dir}-${i}"><input type="number" step="0.1" inputmode="decimal" placeholder="echte km" data-fixin="${dir}" data-i="${i}"> <button class="small" data-save="${dir}" data-i="${i}">Opslaan</button></span>
+  </div>`;
+}
+function render(){
+  const ok=routes.filter(r=>r.res);
+  let html=routes.map(card).join('');
+  if(ok.length>1) html=`<section class="card"><h2>Alle routes</h2><table><thead><tr><th>Route</th><th class="n">stops</th><th class="n">heenrit</th><th class="n">km stops</th><th class="n">km naar hub</th><th class="n">totaal</th>${ok.some(r=>r.res.alt&&!r.res.alt.err)?'<th class="n">OSRM</th>':''}</tr></thead><tbody>`+
+    ok.map(r=>{const v=view(r.res);return `<tr><td>${esc(r.nr)}</td><td class="n">${r.stops.length}</td><td class="n">${km(v.out,1)}</td><td class="n">${km(r.res.stopsD,1)}</td><td class="n">${km(v.hub,1)}</td><td class="n">${km(v.total,1)}</td>${ok.some(r=>r.res.alt&&!r.res.alt.err)?`<td class="n">${r.res.alt&&!r.res.alt.err?km(r.res.alt.total,1):'–'}</td>`:''}</tr>`}).join('')+
+    `<tr class="tot"><td>Totaal</td><td class="n">${ok.reduce((s,r)=>s+r.stops.length,0)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).out,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+r.res.stopsD,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).hub,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).total,0),1)}</td>${ok.some(r=>r.res.alt&&!r.res.alt.err)?`<td class="n">${km(ok.reduce((s,r)=>s+(r.res.alt&&!r.res.alt.err?r.res.alt.total:0),0),1)}</td>`:''}</tr></tbody></table></section>`+html;
+  $('out').innerHTML=html;
+}
+$('go').addEventListener('click',async()=>{
+  routes=buildRoutes($('paste').value);
+  if(!routes.length){$('out').innerHTML='';status('Geen adressen gevonden. Elk adres moet een postcode hebben (bijv. 8017KR).');return}
+  $('go').disabled=true;
+  for(const r of routes){try{r.res=await calc(r)}catch(e){r.err=e.message}render()}
+  status(`Klaar: ${routes.filter(r=>r.res).length} van ${routes.length} route(s) berekend.`);
+  $('go').disabled=false;
+});
+$('out').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;const r=routes[b.dataset.i];if(!r||!r.res) return;
+  const dir=b.dataset.fix||b.dataset.save||b.dataset.reset;if(!dir) return;
+  const key=r.res.eng+':'+(dir==='heen'?'heen:'+r.res.pc4First:'terug:'+r.res.pc4Last);
+  if(b.dataset.fix){$(`fix-${dir}-${b.dataset.i}`).classList.toggle('hidden');return}
+  if(b.dataset.reset){corrSet(key,0);render();return}
+  const val=parseFloat(String(document.querySelector(`[data-fixin="${dir}"][data-i="${b.dataset.i}"]`).value).replace(',','.'));
+  if(!(val>0)){status('Vul de echte km in, bijv. 57,9.');return}
+  const raw=dir==='heen'?r.res.outD:r.res.hubD;
+  corrSet(key,val*1000-raw);render();
+  status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
+});
+const syncEng=()=>$('keyRow').classList.toggle('hidden',$('engine').value==='osrm');
+try{const e=localStorage.getItem('rc:engine');if(e)$('engine').value=e;const k=localStorage.getItem('rc:ttkey');if(k)$('ttkey').value=k}catch{}
+syncEng();
+$('engine').addEventListener('change',()=>{syncEng();try{localStorage.setItem('rc:engine',$('engine').value)}catch{}});
+$('ttkey').addEventListener('change',()=>{try{localStorage.setItem('rc:ttkey',$('ttkey').value.trim())}catch{}});
+$('clear').addEventListener('click',()=>{$('paste').value='';$('out').innerHTML='';status('')});
+window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
+window.__rc={buildRoutes};
+}
+</script>
+</body>
+</html>
