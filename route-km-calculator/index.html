@@ -62,7 +62,6 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
   <section class="card">
     <textarea id="paste" placeholder="Plak hier de ritlijst(en) uit het routesysteem."></textarea>
     <p class="foot" style="margin:8px 0 0">Er wordt alleen gerekend met de stops die je plakt, in de geplakte volgorde.</p>
-    <label class="chk"><input type="checkbox" id="useHub"> Hub-regels uit de lijst (bijv. Hub Ruinerwold) meetellen als begin-/eindpunt</label>
     <div class="eng">
       <label for="engine">Routeplanner</label>
       <select id="engine">
@@ -205,9 +204,7 @@ async function tomtom(pts){
 const osrmPts=pts=>osrm(pts.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';'));
 async function calc(r){
   const label=`Route ${r.nr}`;
-  const useHub=$('useHub').checked;
-  r.skipped=useHub?0:r.all.filter(x=>x.hub).length;
-  const list=useHub?r.all:r.all.filter(x=>!x.hub);
+  const list=r.all.filter(x=>!x.hub);
   if(!list.length) throw new Error('Geen stops gevonden (alleen hub-regels).');
   const geo=await geocodeAll(list,label);
   const miss=list.filter((_,i)=>!geo[i]);
@@ -247,7 +244,6 @@ function card(r){
       ${x.heen||x.hasHub?`<div><b>${km(v.total,1)} km</b><span>totaal · ${dur(x.totalT)}${v.cOut||v.cHub?' · incl. correctie':''}</span></div>`:''}
     </div>
     ${altLine}
-    ${r.skipped?`<p class="foot" style="margin-top:8px">${r.skipped} hub-regel${r.skipped>1?'s':''} uit de lijst niet meegeteld.</p>`:''}
     ${w.length?`<div class="warn"><b>Controleer:</b><br>${w.map(p=>`Stop ${esc(p.label)}: ${esc(p.warn)}`).join('<br>')}</div>`:''}
     <details><summary>Per stop</summary><table><thead><tr><th>Stop</th><th>Adres</th><th class="n">km</th><th class="n">totaal</th></tr></thead><tbody>${rows}</tbody></table></details>
   </section>`;
@@ -296,8 +292,6 @@ $('out').addEventListener('click',e=>{
   corrSet(key,val*1000-raw);render();
   status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
 });
-try{$('useHub').checked=localStorage.getItem('rc:useHub')==='1'}catch{}
-$('useHub').addEventListener('change',()=>{try{localStorage.setItem('rc:useHub',$('useHub').checked?'1':'0')}catch{}});
 const syncEng=()=>$('keyRow').classList.toggle('hidden',$('engine').value==='osrm');
 try{const e=localStorage.getItem('rc:engine');if(e)$('engine').value=e;const k=localStorage.getItem('rc:ttkey');if(k)$('ttkey').value=k}catch{}
 syncEng();
