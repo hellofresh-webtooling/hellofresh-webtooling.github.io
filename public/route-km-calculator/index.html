@@ -197,7 +197,7 @@ async function geocodeAll(list,label){
 async function osrm(coords){
   for(let t=0;t<3;t++){
     try{
-      const r=await fetch(`${OSRM}/route/v1/driving/${coords}?overview=false`);
+      const r=await fetch(`${OSRM}/route/v1/driving/${coords}?overview=full&geometries=geojson`);
       if(r.status===429||r.status>=500) throw new Error('druk ('+r.status+')');
       const j=await r.json();if(j.code!=='Ok') throw new Error(j.message||j.code);
       return j.routes[0];
@@ -211,7 +211,7 @@ async function tomtom(pts){
   const locs=pts.map(p=>`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`).join(':');
   for(let t=0;t<3;t++){
     let r;
-    try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=summaryOnly&computeTravelTimeFor=none`)}
+    try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=polyline&computeTravelTimeFor=none`)}
     catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
     if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat.');
     if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
@@ -219,7 +219,8 @@ async function tomtom(pts){
     if(!j.routes||!j.routes[0]) throw new Error('TomTom gaf geen route: '+(j.error?.description||j.detailedError?.message||r.status));
     const rt=j.routes[0];
     return {distance:rt.summary.lengthInMeters,duration:rt.summary.travelTimeInSeconds,
-      legs:rt.legs.map(l=>({distance:l.summary.lengthInMeters,duration:l.summary.travelTimeInSeconds}))};
+      legs:rt.legs.map(l=>({distance:l.summary.lengthInMeters,duration:l.summary.travelTimeInSeconds})),
+      geom:rt.legs.flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]))};
   }
   throw new Error('TomTom is druk. Probeer het zo opnieuw.');
 }
@@ -244,7 +245,8 @@ async function calc(r){
   r.base=r.base||{};const ek=eng==='osrm'?'osrm':'tomtom';if(!ex.length) r.base[ek]=rt.distance;
   const legs=rt.legs,z={distance:0,duration:0};
   const hubLeg=hub?legs[legs.length-1]:z, outLeg=heen?legs[0]:z;
-  return {pts,legs,total:rt.distance,totalT:rt.duration,pc4First:(r.stops[0]||r.all[0]).pc.slice(0,4),pc4Last:(r.stops[r.stops.length-1]||r.all[0]).pc.slice(0,4),
+  const geom=rt.geom||(rt.geometry&&rt.geometry.coordinates?rt.geometry.coordinates.map(c=>[c[1],c[0]]):null);
+  return {pts,legs,geom,total:rt.distance,totalT:rt.duration,pc4First:(r.stops[0]||r.all[0]).pc.slice(0,4),pc4Last:(r.stops[r.stops.length-1]||r.all[0]).pc.slice(0,4),
     outD:outLeg.distance,outT:outLeg.duration,heen,
     stopsD:rt.distance-hubLeg.distance-outLeg.distance,stopsT:rt.duration-hubLeg.duration-outLeg.duration,
     hubD:hubLeg.distance,hubT:hubLeg.duration,hasHub:!!hub,eng:ek,alt,baseD:ex.length?r.base[ek]:null};
@@ -416,7 +418,10 @@ function drawStops(fit){
   if(stopLayer) stopLayer.remove();stopLayer=L.featureGroup().addTo(map);
   const cols=['#046A38','#7a3fb0','#0a6fb8','#c8102e','#b86e00','#2a7a7a'];
   routes.forEach((r,ri)=>{if(!r.res) return;const c=cols[ri%cols.length];
-    L.polyline(r.res.pts.map(p=>[p.lat,p.lon]),{color:c,weight:3,opacity:.6,dashArray:'6 6'}).addTo(stopLayer);
+    if(r.res.geom&&r.res.geom.length>1){
+      L.polyline(r.res.geom,{color:'#fff',weight:8,opacity:.8}).addTo(stopLayer);
+      L.polyline(r.res.geom,{color:c,weight:5,opacity:.9}).addTo(stopLayer);
+    }else L.polyline(r.res.pts.map(p=>[p.lat,p.lon]),{color:c,weight:3,opacity:.6,dashArray:'6 6'}).addTo(stopLayer);
     r.res.pts.forEach(p=>{if(p.isCharger) return;L.circleMarker([p.lat,p.lon],{radius:p.isHub?8:6,color:'#fff',weight:2,fillColor:p.isHub?'#14261a':c,fillOpacity:1})
       .bindTooltip(`Route ${esc(r.nr)} · ${esc(p.label)}: ${esc(p.text)}`).addTo(stopLayer)})});
   if(fit&&stopLayer.getLayers().length) map.fitBounds(stopLayer.getBounds(),{padding:[30,30]});
