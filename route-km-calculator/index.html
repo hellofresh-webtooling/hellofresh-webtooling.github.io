@@ -338,6 +338,11 @@ $('out').addEventListener('click',async e=>{
   corrSet(key,val*1000-raw);render();
   status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
 });
+// Sleutel via link: ...#tomtom=SLEUTEL  -> eenmalig opslaan in deze browser en uit de adresbalk halen
+try{const m=location.hash.match(/(?:^#|&)tomtom=([A-Za-z0-9]{20,64})/);
+  if(m){localStorage.setItem('rc:ttkey',m[1]);localStorage.setItem('rc:engine','tomtom');
+    history.replaceState(null,'',location.pathname+location.search);
+    setTimeout(()=>status('TomTom-sleutel opgeslagen in deze browser. De tool rekent nu met TomTom.'),0)}}catch{}
 const syncEng=()=>$('keyRow').classList.toggle('hidden',$('engine').value==='osrm');
 try{const e=localStorage.getItem('rc:engine');if(e)$('engine').value=e;const k=localStorage.getItem('rc:ttkey');if(k)$('ttkey').value=k}catch{}
 syncEng();
