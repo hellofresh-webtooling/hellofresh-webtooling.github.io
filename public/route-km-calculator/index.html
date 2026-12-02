@@ -16,6 +16,29 @@
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
 header h1{margin:0;font-size:24px}
+header{position:relative}
+.hbtn{position:absolute;top:14px;right:max(3vw,16px);background:#fff;color:var(--green);border:0;min-height:40px;padding:8px 14px;font-size:15px}
+@media(max-width:600px){.hbtn{position:static;margin-top:10px}}
+#help{width:min(860px,94vw);max-height:90vh;padding:0;border:0;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--ink)}
+#help::backdrop{background:rgba(20,38,26,.55)}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--green);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:2}
+.hhead h2{color:#fff;margin:0;font-size:20px}
+.hclose{background:rgba(255,255,255,.15);color:#fff;min-height:40px;width:40px;padding:0;font-size:18px}
+.htoc{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--cream);position:sticky;top:68px;z-index:1}
+.htoc a{font-size:13px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--green);text-decoration:none;font-weight:600}
+.hbody{padding:6px 22px 22px;line-height:1.55}
+.hbody section{padding-top:14px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:130px}
+.hbody section:last-child{border-bottom:0}
+.hbody h3{color:var(--green);font-size:18px;margin:4px 0 8px}
+.hbody li{margin:4px 0}
+.hsteps{padding-left:22px}.hsteps li::marker{font-weight:700;color:var(--green)}
+.hdl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 14px;margin:8px 0}
+.hdl dt{font-weight:700}.hdl dd{margin:0}
+@media(max-width:600px){.hdl{grid-template-columns:1fr}.hdl dd{margin-bottom:6px}}
+.htip{background:#eef7dc;border:1px solid #c9e39a;border-radius:10px;padding:10px 12px}
+.hwarn{background:#fff4e0;border:1px solid #f0cf94;border-radius:10px;padding:10px 12px}
+.hfoot{color:var(--muted);font-size:14px}
+.hbody code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:13px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;flex:none;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 header p{margin:2px 0 0;opacity:.85;font-size:14px}
 main{max-width:1500px;margin:auto;padding:20px max(3vw,16px)}
@@ -71,7 +94,108 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
 <header>
   <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#046A38"/><path d="M15 49C15 37 30 40 32 31S47 24 48 15" fill="none" stroke="#91C11E" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="49" r="6.5" fill="#fff"/><circle cx="48" cy="15" r="8" fill="#fff"/><circle cx="48" cy="15" r="3.5" fill="#046A38"/></svg><h1>Route km-calculator</h1></div>
   <p>Plak een of meer ritlijsten. Je krijgt per route de kilometers.</p>
+  <button class="hbtn" id="helpBtn" type="button" aria-haspopup="dialog">❓ Handleiding</button>
 </header>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="hhead"><h2 id="helpTitle">Handleiding Route km-calculator</h2><button class="hclose" id="helpClose" aria-label="Handleiding sluiten">✕</button></div>
+  <nav class="htoc">
+    <a href="#h-start">Snel aan de slag</a><a href="#h-plakken">Ritlijst plakken</a><a href="#h-uitkomst">De uitkomst lezen</a><a href="#h-kaart">Kaart &amp; laadstops</a><a href="#h-gmaps">Google Maps</a><a href="#h-planner">Routeplanner</a><a href="#h-nauwkeurig">Hoe nauwkeurig?</a><a href="#h-problemen">Problemen oplossen</a>
+  </nav>
+  <div class="hbody">
+    <section id="h-start">
+      <h3>Snel aan de slag</h3>
+      <ol class="hsteps">
+        <li><b>Kopieer de ritlijst</b> uit het routesysteem (de stops met RUIAM-nummers). Je mag één route of meerdere routes tegelijk kopiëren.</li>
+        <li><b>Plak</b> alles in het grote tekstvak links.</li>
+        <li>Klik op <b>Bereken km</b>.</li>
+        <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
+      </ol>
+      <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
+    </section>
+
+    <section id="h-plakken">
+      <h3>Ritlijst plakken</h3>
+      <ul>
+        <li><b>Meerdere routes tegelijk:</b> de tool herkent elke route aan het RUIAM-nummer (bijv. <code>RUIAM-261201-<u>7282</u>-…</code>) en maakt per route een eigen blok.</li>
+        <li><b>Volgorde:</b> de tool rekent de stops in de volgorde waarin je ze plakt. Hij verandert de volgorde niet.</li>
+        <li><b>Hub Ruinerwold:</b> staat de hub in je lijst (aan het begin en/of eind), dan telt die mee. Staat hij er niet in, dan wordt hij ook niet meegeteld. De tool voegt nooit zelf iets toe.</li>
+        <li><b>Alleen een deel van de route?</b> Plak dan alleen die stops, bijvoorbeeld vanaf de stop waar de bus nu is.</li>
+        <li><b>Gewone adreslijst</b> (zonder RUIAM) werkt ook, zolang elk adres een postcode heeft, bijv. <code>Keulenstraat 23, 8017KR Zwolle</code>.</li>
+      </ul>
+    </section>
+
+    <section id="h-uitkomst">
+      <h3>De uitkomst lezen</h3>
+      <dl class="hdl">
+        <dt>alleen de stops</dt><dd>km van de eerste tot de laatste stop.</dd>
+        <dt>hub → eerste stop</dt><dd>alleen zichtbaar als de hub bovenaan in je lijst stond.</dd>
+        <dt>laatste stop → hub</dt><dd>alleen zichtbaar als de hub onderaan in je lijst stond.</dd>
+        <dt>totaal</dt><dd>alles bij elkaar, met de rijtijd (zonder stoptijd en zonder file).</dd>
+        <dt>Per stop</dt><dd>klik hierop voor een tabel met km per stop en het lopende totaal.</dd>
+        <dt>Alle routes</dt><dd>plak je meerdere routes, dan staat bovenaan een overzicht met de totalen per route en van de hele dag.</dd>
+      </dl>
+      <p class="hwarn">⚠ <b>Oranje melding "Controleer"</b>: de straatnaam past niet bij de postcode in het routesysteem. De tool rekent met het meest waarschijnlijke adres, maar laat het even nakijken zodat de chauffeur niet bij het verkeerde huis staat.</p>
+    </section>
+
+    <section id="h-kaart">
+      <h3>Kaart &amp; laadstops</h3>
+      <ul>
+        <li><b>Gekleurde stippen en lijn</b> = jouw stops en de route over de wegen. Elke route heeft een eigen kleur. Ga met de muis op een stip staan voor het adres.</li>
+        <li><b>Gele ⚡-bolletjes</b> = alle 185 Fastned-laadstations in Nederland.</li>
+      </ul>
+      <p><b>Laadstop toevoegen:</b></p>
+      <ol class="hsteps">
+        <li>Klik op een ⚡-station. Je ziet de naam en het dichtstbijzijnde adres.</li>
+        <li>Kies bij <i>Plek in de route</i> waar de laadstop moet komen (aan het begin, na een bepaalde stop of aan het eind). Bij meerdere routes kies je eerst de route.</li>
+        <li>Klik op <b>Toevoegen aan berekening</b>. De route wordt opnieuw berekend en je ziet hoeveel km de <b>omweg</b> kost.</li>
+        <li>Spijt? Klik bij de route op <b>verwijder</b> naast de laadstop.</li>
+      </ol>
+    </section>
+
+    <section id="h-gmaps">
+      <h3>Naar Google Maps</h3>
+      <ul>
+        <li>Klik bij een route op <b>🗺️ Hele route</b>: Google Maps opent met alle stops in de juiste volgorde. Op een telefoon opent meestal de Google Maps-app, zodat de chauffeur kan navigeren.</li>
+        <li><b>Meer dan 10 stops?</b> Google Maps neemt maximaal 10 punten per route. De tool maakt dan automatisch <b>Deel 1, Deel 2, …</b>. Het laatste adres van een deel is het eerste adres van het volgende deel.</li>
+        <li>Op een telefoon in de <i>browser</i> (zonder app) laat Google soms minder stops zien. Gebruik dan de Google Maps-app.</li>
+      </ul>
+    </section>
+
+    <section id="h-planner">
+      <h3>Routeplanner kiezen</h3>
+      <dl class="hdl">
+        <dt>OSRM</dt><dd>gratis, werkt altijd zonder instellen. Standaardkeuze.</dd>
+        <dt>TomTom</dt><dd>vaak iets dichter bij Google Maps. Vraag <b>Leroy</b> om de TomTom-link: die open je één keer per computer of telefoon, daarna staat TomTom ingesteld (je ziet "✅ TomTom-sleutel is ingesteld").</dd>
+        <dt>Beide</dt><dd>rekent met TomTom en laat OSRM ter vergelijking zien.</dd>
+      </dl>
+      <p class="hwarn">🔒 Deel de TomTom-link niet buiten het team; behandel hem als een wachtwoord.</p>
+    </section>
+
+    <section id="h-nauwkeurig">
+      <h3>Hoe nauwkeurig is het?</h3>
+      <ul>
+        <li>De tool rekent de <b>kortste snelle route over de weg</b>, zonder file. In onze test zat hij gemiddeld binnen een paar procent van Google Maps.</li>
+        <li>Wat de bus <b>echt</b> rijdt is meestal iets meer: omrijden, keren, laden, wegwerkzaamheden. Reken op <b>±5–10%</b> extra.</li>
+        <li><b>Heen- of terugrit wijkt af?</b> Klik bij dat vak op <b>check Google Maps</b> om te vergelijken. Klopt het niet, klik op <b>aanpassen</b> en vul de echte km in. De tool onthoudt die correctie voor dat postcodegebied (oranje regel <i>gecorrigeerd</i>). Met <b>herstel</b> haal je hem weg.</li>
+      </ul>
+    </section>
+
+    <section id="h-problemen">
+      <h3>Problemen oplossen</h3>
+      <dl class="hdl">
+        <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in Claude of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
+        <dt>"Adres niet gevonden"</dt><dd>De postcode of het huisnummer klopt niet. Controleer de stop in het routesysteem.</dd>
+        <dt>"Routedienst is druk / niet bereikbaar"</dt><dd>Wacht een minuut en klik opnieuw op <b>Bereken km</b>.</dd>
+        <dt>"TomTom weigert de sleutel"</dt><dd>Kies <b>OSRM</b> om door te werken en meld het bij Leroy.</dd>
+        <dt>Ik zie een oude versie</dt><dd>Druk op <b>Ctrl + F5</b> (op de telefoon: pagina vernieuwen).</dd>
+        <dt>Geen route gevonden</dt><dd>Elke stop moet een postcode hebben (4 cijfers + 2 letters). Heb je de hele stop gekopieerd?</dd>
+      </dl>
+      <p class="htip">🔐 <b>Privacy:</b> klantnamen en ordernummers blijven in jouw browser. Naar de adres- en routediensten gaan alleen adressen en coördinaten. Niets wordt opgeslagen op een server.</p>
+      <p class="hfoot">Vragen of ideeën? Neem contact op met Leroy (depot Ruinerwold).</p>
+    </section>
+  </div>
+</dialog>
+
 <main>
 <div class="layout">
 <div class="col">
@@ -345,6 +469,15 @@ try{const m=location.hash.match(/(?:^#|&)tomtom=([A-Za-z0-9]{20,64})/);
     history.replaceState(null,'',location.pathname+location.search);
     setTimeout(()=>status('TomTom-sleutel opgeslagen in deze browser. De tool rekent nu met TomTom.'),0)}}catch{}
 let keyEdit=false;
+// ---- handleiding ----
+const help=$('help');
+const openHelp=()=>{try{help.showModal()}catch{help.setAttribute('open','')}};
+$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding')});
+$('helpClose').addEventListener('click',()=>help.close());
+help.addEventListener('close',()=>{if(location.hash==='#handleiding') history.replaceState(null,'',location.pathname+location.search)});
+help.addEventListener('click',e=>{if(e.target===help) help.close()});
+help.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();help.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+if(location.hash==='#handleiding') openHelp();
 const syncEng=()=>{const tt=$('engine').value!=='osrm',has=!!$('ttkey').value.trim();
   $('keyRow').classList.toggle('hidden',!tt||(has&&!keyEdit));$('keySet').classList.toggle('hidden',!tt||!has||keyEdit)};
 $('keyChange').addEventListener('click',()=>{keyEdit=true;$('ttkey').value='';syncEng();$('ttkey').focus()});
