@@ -17,10 +17,12 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-
 header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
 header h1{margin:0;font-size:24px}
 header{position:relative}
-.hbtn{position:absolute;top:14px;right:max(3vw,16px);background:#fff;color:var(--green);border:0;min-height:40px;padding:8px 14px;font-size:15px}
-@media(max-width:600px){.hbtn{position:static;margin-top:10px}}
-#help{width:min(860px,94vw);max-height:90vh;padding:0;border:0;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--ink)}
-#help::backdrop{background:rgba(20,38,26,.55)}
+.hbtns{position:absolute;top:14px;right:max(3vw,16px);display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{background:#fff;color:var(--green);border:0;min-height:40px;padding:8px 14px;font-size:15px}
+@media(max-width:600px){.hbtns{position:static;margin-top:10px}}
+.hcode{font-family:ui-monospace,Consolas,monospace;background:#f1f3ef;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#help,#keyhelp{width:min(860px,94vw);max-height:90vh;padding:0;border:0;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--ink)}
+#help::backdrop,#keyhelp::backdrop{background:rgba(20,38,26,.55)}
 .hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--green);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:2}
 .hhead h2{color:#fff;margin:0;font-size:20px}
 .hclose{background:rgba(255,255,255,.15);color:#fff;min-height:40px;width:40px;padding:0;font-size:18px}
@@ -98,7 +100,10 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
 <header>
   <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#046A38"/><path d="M15 49C15 37 30 40 32 31S47 24 48 15" fill="none" stroke="#91C11E" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="49" r="6.5" fill="#fff"/><circle cx="48" cy="15" r="8" fill="#fff"/><circle cx="48" cy="15" r="3.5" fill="#046A38"/></svg><h1>Route km-calculator</h1></div>
   <p>Plak een of meer ritlijsten. Je krijgt per route de kilometers.</p>
-  <button class="hbtn" id="helpBtn" type="button" aria-haspopup="dialog">❓ Handleiding</button>
+  <div class="hbtns">
+    <button class="hbtn" id="helpBtn" type="button" aria-haspopup="dialog">❓ Handleiding</button>
+    <button class="hbtn" id="keyHelpBtn" type="button" aria-haspopup="dialog">🔑 TomTom-sleutel</button>
+  </div>
 </header>
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="hhead"><h2 id="helpTitle">Handleiding Route km-calculator</h2><button class="hclose" id="helpClose" aria-label="Handleiding sluiten">✕</button></div>
@@ -171,10 +176,10 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
       <h3>Routeplanner kiezen</h3>
       <dl class="hdl">
         <dt>OSRM</dt><dd>gratis, werkt altijd zonder instellen. Standaardkeuze.</dd>
-        <dt>TomTom</dt><dd>vaak iets dichter bij Google Maps. Vraag <b>Leroy</b> om de TomTom-link: die open je één keer per computer of telefoon, daarna staat TomTom ingesteld (je ziet "✅ TomTom-sleutel is ingesteld").</dd>
+        <dt>TomTom</dt><dd>vaak iets dichter bij Google Maps. Daarvoor heb je een eigen, gratis TomTom-sleutel nodig. Hoe je die regelt en invult staat precies uitgelegd in <a href="#" class="openKeyHelp">🔑 Handleiding TomTom-sleutel</a>.</dd>
         <dt>Beide</dt><dd>rekent met TomTom en laat OSRM ter vergelijking zien.</dd>
       </dl>
-      <p class="hwarn">🔒 Deel de TomTom-link niet buiten het team; behandel hem als een wachtwoord.</p>
+      <p class="hwarn">🔒 Behandel je TomTom-sleutel als een wachtwoord en deel hem met niemand.</p>
     </section>
 
     <section id="h-nauwkeurig">
@@ -201,6 +206,99 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
     </section>
   </div>
 </dialog>
+<dialog id="keyhelp" aria-labelledby="keyhelpTitle">
+  <div class="hhead"><h2 id="keyhelpTitle">🔑 Handleiding TomTom-sleutel</h2><button class="hclose" id="keyhelpClose" aria-label="Sleutel-handleiding sluiten">✕</button></div>
+  <nav class="htoc">
+    <a href="#k-waarom">Waarom een sleutel?</a><a href="#k-account">1. Account maken</a><a href="#k-kopie">2. Sleutel kopiëren</a><a href="#k-invullen">3. Invullen in de tool</a><a href="#k-kosten">Kosten &amp; limiet</a><a href="#k-veilig">Veilig gebruik</a><a href="#k-beheer">Wijzigen of verwijderen</a><a href="#k-problemen">Problemen oplossen</a>
+  </nav>
+  <div class="hbody">
+    <section id="k-waarom">
+      <h3>Waarom een eigen sleutel?</h3>
+      <p>De tool kan op twee manieren kilometers berekenen: met <b>OSRM</b> (gratis, geen sleutel nodig) of met <b>TomTom</b>. TomTom zit in onze test dichter bij Google Maps. Om TomTom te gebruiken heb je een <b>API-sleutel</b> nodig: een lange code van letters en cijfers waarmee TomTom weet wie de vraag stelt.</p>
+      <p>Iedereen gebruikt een <b>eigen</b> sleutel. Zo heeft ieder zijn eigen gratis tegoed en heeft niemand last van een ander.</p>
+      <p class="htip">💡 Geen zin in een sleutel? Dat hoeft niet. Kies bij Routeplanner gewoon <b>OSRM</b>; de tool werkt dan ook.</p>
+    </section>
+
+    <section id="k-account">
+      <h3>Stap 1 – Gratis TomTom-account maken <span class="hfoot">(± 3 minuten, eenmalig)</span></h3>
+      <ol class="hsteps">
+        <li>Ga naar <a href="https://my.tomtom.com/" target="_blank" rel="noopener">my.tomtom.com</a>.</li>
+        <li>Kies <b>registreren</b> (Sign up / Register) en vul je gegevens in. Gebruik je <b>werk-e-mailadres</b>.</li>
+        <li>Open de bevestigingsmail van TomTom en klik op de link om je e-mailadres te bevestigen.</li>
+        <li>Log in op <a href="https://my.tomtom.com/" target="_blank" rel="noopener">my.tomtom.com</a>.</li>
+      </ol>
+      <p class="htip">💳 Je hoeft <b>geen creditcard of betaalgegevens</b> in te vullen. Doe dat ook niet: dan kan er nooit iets worden afgeschreven.</p>
+      <p class="hfoot">Had je vroeger een account op developer.tomtom.com? Dat oude portaal is gestopt. Log in op my.tomtom.com met hetzelfde e-mailadres (registreer daar eventueel opnieuw met dat adres).</p>
+    </section>
+
+    <section id="k-kopie">
+      <h3>Stap 2 – Je sleutel kopiëren</h3>
+      <ol class="hsteps">
+        <li>Ga in MyTomTom naar <b>API &amp; SDK Keys</b>, of open direct <a href="https://my.tomtom.com/keys" target="_blank" rel="noopener">my.tomtom.com/keys</a>.</li>
+        <li>TomTom heeft al een sleutel voor je gemaakt met de naam <b>My first API key</b>. Klik erop.</li>
+        <li>Controleer bij de producten van de sleutel dat <b>Routing API</b> erbij staat.</li>
+        <li><b>Kopieer</b> de sleutel (met de kopieerknop of door erop te klikken). In het scherm zie je hem soms afgekort; gekopieerd wordt wel de hele sleutel.</li>
+      </ol>
+      <p class="hwarn">🏢 Zie je geen <b>API &amp; SDK Keys</b>, of vraagt MyTomTom om toegang tot een "project"? Dan zit je in een bedrijfsaccount. Vraag dan de beheerder om toegang tot een project met de Routing API, of maak een eigen gratis account aan zoals bij stap 1.</p>
+    </section>
+
+    <section id="k-invullen">
+      <h3>Stap 3 – Sleutel invullen in de tool</h3>
+      <ol class="hsteps">
+        <li>Kies bovenaan bij <b>👤 Gebruiker</b> <b>je eigen naam</b>. De sleutel wordt aan die naam gekoppeld.</li>
+        <li>Kies bij <b>Routeplanner</b> voor <b>TomTom</b> (of <b>Beide</b>).</li>
+        <li>Er verschijnt een vak <b>TomTom API-sleutel</b>. Plak je sleutel erin (<span class="hcode">Ctrl</span> + <span class="hcode">V</span>).</li>
+        <li>Klik ergens naast het vak of druk op <span class="hcode">Tab</span>. Het vak verdwijnt en je ziet: <b>✅ TomTom-sleutel van [jouw naam] is ingesteld.</b></li>
+        <li>Test het: plak een ritlijst en klik op <b>Bereken km</b>. Bovenaan de uitkomst staat dan TomTom.</li>
+      </ol>
+      <p class="htip">💡 De sleutel wordt alleen bewaard <b>in deze browser op deze computer</b>, niet op de website. Werk je ook op een andere computer of je telefoon? Herhaal daar stap 3.</p>
+    </section>
+
+    <section id="k-kosten">
+      <h3>Kosten &amp; limiet</h3>
+      <dl class="hdl">
+        <dt>Prijs</dt><dd>Gratis. Zonder betaalgegevens kan TomTom niets afschrijven.</dd>
+        <dt>Gratis tegoed</dt><dd><b>20.000 routeberekeningen per maand</b> per account (Routing API, stand december 2026).</dd>
+        <dt>Verbruik per klik</dt><dd>Eén berekende route = één verzoek. Plak je 7 routes, dan kost dat 7 verzoeken. Een laadstop toevoegen of verwijderen rekent die route opnieuw uit (weer één verzoek).</dd>
+        <dt>Wat is dat in de praktijk?</dt><dd>Zelfs 300 routes per dag is ruim binnen het tegoed.</dd>
+        <dt>Verbruik bekijken</dt><dd>In MyTomTom onder <b>Analytics</b> zie je hoeveel van je gratis tegoed je hebt gebruikt.</dd>
+        <dt>Tegoed op?</dt><dd>Dan weigert TomTom tot de volgende maand (fout 429). Kies in de tussentijd <b>OSRM</b>.</dd>
+      </dl>
+    </section>
+
+    <section id="k-veilig">
+      <h3>Veilig gebruik</h3>
+      <ul>
+        <li>Behandel je sleutel als een <b>wachtwoord</b>. Deel hem niet via mail, Teams, WhatsApp of een chat (ook niet met een AI-assistent).</li>
+        <li>Gebruik alleen je <b>eigen</b> sleutel en kies in de tool altijd <b>je eigen naam</b>, zeker op een gedeelde computer.</li>
+        <li>Plak de sleutel alleen in het sleutelvak van deze tool, nergens anders.</li>
+      </ul>
+      <p class="hwarn">⚠️ <b>Sleutel per ongeluk gedeeld?</b> Maak hem ongeldig door hem te vernieuwen: ga naar <a href="https://my.tomtom.com/keys" target="_blank" rel="noopener">my.tomtom.com/keys</a> → klik bij je sleutel op de <b>drie puntjes ⋯</b> → <b>Rotate key</b> → <b>Next</b> → kies <b>Immediately</b> → <b>Rotate</b>. Je krijgt direct een nieuwe sleutel; de oude werkt niet meer (dit kun je niet terugdraaien). Vul daarna de nieuwe sleutel in de tool in (zie hieronder).</p>
+    </section>
+
+    <section id="k-beheer">
+      <h3>Sleutel wijzigen of verwijderen</h3>
+      <ul>
+        <li><b>Wijzigen</b> (bijv. na vernieuwen): kies je naam, klik achter "✅ TomTom-sleutel … is ingesteld" op <b>wijzigen</b>, plak de nieuwe sleutel en druk op <span class="hcode">Tab</span>.</li>
+        <li><b>Verwijderen</b> van deze computer: klik op <b>sleutel verwijderen</b>. De tool rekent dan weer met OSRM.</li>
+        <li>Stop je met de tool? Verwijder de sleutel uit de tool én verwijder of vernieuw hem in MyTomTom.</li>
+      </ul>
+    </section>
+
+    <section id="k-problemen">
+      <h3>Problemen oplossen</h3>
+      <dl class="hdl">
+        <dt>"Vul eerst je TomTom API-sleutel in"</dt><dd>Voor de gekozen naam staat in deze browser nog geen sleutel. Controleer of je <b>je eigen naam</b> hebt gekozen en doe stap 3.</dd>
+        <dt>"TomTom weigert de sleutel (fout 401 of 403)"</dt><dd>De sleutel klopt niet. Kopieer hem opnieuw uit MyTomTom (let op spaties ervoor of erachter), controleer dat <b>Routing API</b> bij de sleutel aanstaat, en of de sleutel niet net vernieuwd is.</dd>
+        <dt>"TomTom-limiet bereikt (fout 429)"</dt><dd>Je maandtegoed is op, of er gingen te veel verzoeken tegelijk. Wacht een minuut en probeer opnieuw, of kies <b>OSRM</b>. Kijk in MyTomTom bij <b>Analytics</b>.</dd>
+        <dt>Vak voor de sleutel is weg</dt><dd>Dan is er al een sleutel ingesteld. Klik op <b>wijzigen</b> om een andere in te vullen.</dd>
+        <dt>Sleutel weg na een tijdje</dt><dd>Je browsergeschiedenis/sitegegevens zijn gewist, of je werkt in een privévenster. Vul de sleutel opnieuw in.</dd>
+      </dl>
+      <p class="hfoot">Kom je er niet uit? Vraag het Leroy (depot Ruinerwold). Stuur nooit je sleutel mee; een schermafbeelding van de foutmelding is genoeg.</p>
+    </section>
+  </div>
+</dialog>
+
 
 <main>
 <div class="layout">
@@ -229,11 +327,11 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <option value="tomtom">TomTom (sleutel nodig)</option>
         <option value="both">Beide – TomTom en OSRM vergelijken</option>
       </select>
-      <p id="keySet" class="foot hidden" style="margin:6px 0 0">✅ TomTom-sleutel van <b id="keyOwner"></b> is ingesteld. <button class="link" id="keyChange" type="button">wijzigen</button></p>
+      <p id="keySet" class="foot hidden" style="margin:6px 0 0">✅ TomTom-sleutel van <b id="keyOwner"></b> is ingesteld. <button class="link" id="keyChange" type="button">wijzigen</button> · <button class="link" id="keyDel" type="button">sleutel verwijderen</button></p>
       <div id="keyRow" class="hidden">
         <label for="ttkey">TomTom API-sleutel</label>
-        <input id="ttkey" type="password" autocomplete="off" placeholder="plak hier je sleutel van developer.tomtom.com">
-        <p class="foot" style="margin:4px 0 0">De sleutel hoort bij de gekozen gebruiker en wordt alleen in deze browser bewaard, niet op de website.</p>
+        <input id="ttkey" type="password" autocomplete="off" placeholder="plak hier je sleutel van my.tomtom.com">
+        <p class="foot" style="margin:4px 0 0">De sleutel hoort bij de gekozen gebruiker en wordt alleen in deze browser bewaard, niet op de website. <button class="link openKeyHelp" type="button">Hoe kom ik aan een sleutel?</button></p>
       </div>
     </div>
     <div class="row">
@@ -357,12 +455,13 @@ async function tomtom(pts){
   const key=$('ttkey').value.trim();
   if(!key) throw new Error('Vul eerst je TomTom API-sleutel in (bij Routeplanner).');
   const locs=pts.map(p=>`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`).join(':');
+  let last=0;
   for(let t=0;t<3;t++){
     let r;
     try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=polyline&computeTravelTimeFor=none`)}
     catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
-    if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat.');
-    if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
+    if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat. Zie 🔑 TomTom-sleutel.');
+    if(r.status===429||r.status>=500){last=r.status;await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
     const j=await r.json();
     if(!j.routes||!j.routes[0]) throw new Error('TomTom gaf geen route: '+(j.error?.description||j.detailedError?.message||r.status));
     const rt=j.routes[0];
@@ -370,6 +469,7 @@ async function tomtom(pts){
       legs:rt.legs.map(l=>({distance:l.summary.lengthInMeters,duration:l.summary.travelTimeInSeconds})),
       geom:rt.legs.flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]))};
   }
+  if(last===429) throw new Error('TomTom-limiet bereikt (fout 429): je maandtegoed is op of er gingen te veel verzoeken tegelijk. Probeer het over een minuut opnieuw of kies OSRM. Zie 🔑 TomTom-sleutel.');
   throw new Error('TomTom is druk. Probeer het zo opnieuw.');
 }
 const osrmPts=pts=>osrm(pts.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';'));
@@ -512,9 +612,20 @@ help.addEventListener('close',()=>{if(location.hash==='#handleiding') history.re
 help.addEventListener('click',e=>{if(e.target===help) help.close()});
 help.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();help.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
 if(location.hash==='#handleiding') openHelp();
+const keyhelp=$('keyhelp');
+const openKeyHelp=()=>{if(help.open)help.close();try{keyhelp.showModal()}catch{keyhelp.setAttribute('open','')}history.replaceState(null,'','#sleutel')};
+$('keyHelpBtn').addEventListener('click',openKeyHelp);
+document.querySelectorAll('.openKeyHelp').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();openKeyHelp()}));
+$('keyhelpClose').addEventListener('click',()=>keyhelp.close());
+keyhelp.addEventListener('close',()=>{if(location.hash==='#sleutel') history.replaceState(null,'',location.pathname+location.search)});
+keyhelp.addEventListener('click',e=>{if(e.target===keyhelp) keyhelp.close()});
+keyhelp.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();keyhelp.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+if(location.hash==='#sleutel') openKeyHelp();
 const syncEng=()=>{const tt=$('engine').value!=='osrm',has=!!$('ttkey').value.trim();
   $('keyRow').classList.toggle('hidden',!tt||(has&&!keyEdit));$('keySet').classList.toggle('hidden',!tt||!has||keyEdit)};
 $('keyChange').addEventListener('click',()=>{keyEdit=true;$('ttkey').value='';syncEng();$('ttkey').focus()});
+$('keyDel').addEventListener('click',()=>{if(!user||!confirm(`TomTom-sleutel van ${user} uit deze browser verwijderen?`))return;
+  LS.set(uk(user,'ttkey'),null);LS.set(uk(user,'engine'),'osrm');loadUser();status('Sleutel verwijderd. De tool rekent nu met OSRM.')});
 const loadUser=()=>{
   const sel=$('userSel');sel.innerHTML='';
   if(!user){const o=document.createElement('option');o.textContent='— kies je naam —';o.value='';sel.appendChild(o)}
