@@ -56,6 +56,9 @@ tr.tot td{font-weight:700}
 .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--muted);vertical-align:middle}
 .cmp{font-size:14px;margin:10px 0 0;color:var(--muted)}
 .chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px;margin:10px 0 0}.chk input{width:auto}
+.gm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.gmt{font-size:13px;color:var(--muted);width:100%}
+.gmb{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid #cfcab9;background:#fff;color:var(--green);font-weight:600;font-size:14px;text-decoration:none}
+.gmb:hover{background:#eef7dc}
 .corr{display:block;color:#b86e00;font-weight:600}
 .legact{display:block;margin-top:4px}
 .legact a,button.link{font:inherit;font-size:13px;color:var(--green);background:none;border:0;padding:0;min-height:0;text-decoration:underline;cursor:pointer}
@@ -270,6 +273,7 @@ function card(r){
       ${x.hasHub?legBox(r,'terug','laatste stop → hub',v.hub,v.cHub,x.hubT,x.pts[last-1],x.pts[last],x.pc4Last):''}
       ${x.heen||x.hasHub?`<div><b>${km(v.total,1)} km</b><span>totaal · ${dur(x.totalT)}${v.cOut||v.cHub?' · incl. correctie':''}</span></div>`:''}
     </div>
+    ${gmapsRow(x)}
     ${altLine}
     ${(r.extra||[]).map((e,k)=>`<div class="extra"><span>⚡ <b>${esc(e.ch.name)}</b> · ${esc(posLabel(r,e.after))}</span><button class="link" data-rmx="${k}" data-i="${routes.indexOf(r)}">verwijder</button></div>`).join('')}
     ${x.baseD!=null?`<p class="cmp">Omweg door laadstop${(r.extra||[]).length>1?'s':''}: <b>${x.total>=x.baseD?'+':'−'}${km(Math.abs(x.total-x.baseD),1)} km</b> (zonder laadstop ${km(x.baseD,1)} km)</p>`:''}
@@ -278,6 +282,17 @@ function card(r){
   </section>`;
 }
 let routes=[];
+// Google Maps: max 10 punten per link (start + 8 tussenstops + eind)
+function gmapsRow(x){
+  const pts=x.pts;if(!pts||pts.length<2) return '';
+  const q=p=>encodeURIComponent(p.isCharger?`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`:(p.found||p.text));
+  const parts=[];for(let i=0;i<pts.length-1;i+=9) parts.push(pts.slice(i,i+10));
+  const link=seg=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${q(seg[0])}&destination=${q(seg[seg.length-1])}`+
+    (seg.length>2?`&waypoints=${seg.slice(1,-1).map(q).join('%7C')}`:'');
+  const lbl=seg=>`${seg[0].label}–${seg[seg.length-1].label}`;
+  return `<div class="gm"><span class="gmt">Open in Google Maps${parts.length>1?` (${parts.length} delen, max. 10 punten per deel)`:''}:</span>
+    ${parts.map((seg,k)=>`<a class="gmb" href="${link(seg)}" target="_blank" rel="noopener">🗺️ ${parts.length>1?`Deel ${k+1} · stop ${esc(lbl(seg))}`:'Hele route'}</a>`).join('')}</div>`;
+}
 const corrGet=(k)=>{try{return +(localStorage.getItem('corr:'+k)||0)}catch{return 0}};
 const corrSet=(k,v)=>{try{v?localStorage.setItem('corr:'+k,String(Math.round(v))):localStorage.removeItem('corr:'+k)}catch{}};
 function view(x){
