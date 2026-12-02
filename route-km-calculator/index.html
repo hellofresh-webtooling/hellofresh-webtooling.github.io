@@ -109,7 +109,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
     <section id="h-start">
       <h3>Snel aan de slag</h3>
       <ol class="hsteps">
-        <li><b>Kies je gebruiker</b> bovenaan, of maak de eerste keer je eigen gebruiker aan met <b>＋ Nieuwe gebruiker</b> (alleen je naam, geen wachtwoord). Je eigen TomTom-sleutel hoort bij jouw gebruiker.</li>
+        <li><b>Kies je naam</b> bovenaan in de lijst (geen wachtwoord). Staat je naam er niet bij, maak dan je gebruiker aan met <b>＋ Nieuwe gebruiker</b>. Je eigen TomTom-sleutel hoort bij jouw gebruiker.</li>
         <li><b>Kopieer de ritlijst</b> uit het routesysteem (de stops met RUIAM-nummers). Je mag één route of meerdere routes tegelijk kopiëren.</li>
         <li><b>Plak</b> alles in het grote tekstvak links.</li>
         <li>Klik op <b>Bereken km</b>.</li>
@@ -486,8 +486,10 @@ $('out').addEventListener('click',async e=>{
 // Sleutel via link: ...#tomtom=SLEUTEL  -> eenmalig opslaan in deze browser en uit de adresbalk halen
 // ---- gebruikers (profielen per browser, zonder wachtwoord) ----
 const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null||v===''?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const TEAM=['Leroy','Sander','Annouk','Jeroen','Pieter','Sanne'];
 let users=[];try{users=JSON.parse(LS.get('rc:users')||'[]')}catch{users=[]}
-let user=LS.get('rc:user');if(!users.includes(user)) user=users[0]||null;
+users=[...TEAM,...users.filter(u=>!TEAM.some(t=>t.toLowerCase()===u.toLowerCase()))];
+let user=LS.get('rc:user');if(!users.includes(user)) user=null;
 let pendingKey=null;
 const uk=(n,k)=>'u:'+n+':'+k;
 const saveUsers=()=>{LS.set('rc:users',JSON.stringify(users));LS.set('rc:user',user)};
@@ -495,9 +497,11 @@ try{const m=location.hash.match(/(?:^#|&)tomtom=([A-Za-z0-9]{20,64})/);
   if(m){history.replaceState(null,'',location.pathname+location.search);
     if(user){LS.set(uk(user,'ttkey'),m[1]);LS.set(uk(user,'engine'),'tomtom');
       setTimeout(()=>status(`TomTom-sleutel opgeslagen bij gebruiker ${user}. De tool rekent nu met TomTom.`),0)}
-    else{pendingKey=m[1];setTimeout(()=>status('Maak eerst je gebruiker aan; de TomTom-sleutel uit de link wordt daarna aan jou gekoppeld.'),0)}}}catch{}
+    else{pendingKey=m[1];setTimeout(()=>status('Kies eerst je naam; de TomTom-sleutel uit de link wordt daarna aan jou gekoppeld.'),0)}}}catch{}
 // oude sleutel (van vóór de gebruikers) gaat mee naar de eerste gebruiker die wordt aangemaakt
 const legacyKey=LS.get('rc:ttkey'),legacyEng=LS.get('rc:engine');
+const claimLegacy=n=>{if(!LS.get('rc:ttkey'))return;if(!LS.get(uk(n,'ttkey'))){LS.set(uk(n,'ttkey'),legacyKey);LS.set(uk(n,'engine'),legacyEng||'tomtom')}LS.set('rc:ttkey',null);LS.set('rc:engine',null)};
+const claimPending=n=>{if(pendingKey){LS.set(uk(n,'ttkey'),pendingKey);LS.set(uk(n,'engine'),'tomtom');pendingKey=null}};
 let keyEdit=false;
 // ---- handleiding ----
 const help=$('help');
@@ -513,12 +517,12 @@ const syncEng=()=>{const tt=$('engine').value!=='osrm',has=!!$('ttkey').value.tr
 $('keyChange').addEventListener('click',()=>{keyEdit=true;$('ttkey').value='';syncEng();$('ttkey').focus()});
 const loadUser=()=>{
   const sel=$('userSel');sel.innerHTML='';
-  if(!users.length){const o=document.createElement('option');o.textContent='— nog geen gebruiker —';o.value='';sel.appendChild(o)}
+  if(!user){const o=document.createElement('option');o.textContent='— kies je naam —';o.value='';sel.appendChild(o)}
   users.forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o)});
-  sel.value=user||'';sel.disabled=!users.length;$('userDel').classList.toggle('hidden',!user);
+  sel.value=user||'';$('userDel').classList.toggle('hidden',!user||TEAM.includes(user));
   $('userCard').classList.toggle('need',!user);
   $('userHint').textContent=user?'Elke gebruiker heeft een eigen TomTom-sleutel en instellingen. Geen wachtwoord nodig.'
-    :'Maak eerst je eigen gebruiker aan (alleen je naam, geen wachtwoord). Daarna kun je je eigen TomTom-sleutel instellen.';
+    :'Kies eerst je naam (geen wachtwoord nodig). Staat je naam er niet bij? Klik op ＋ Nieuwe gebruiker.';
   $('engine').value=(user&&LS.get(uk(user,'engine')))||'osrm';
   $('ttkey').value=(user&&LS.get(uk(user,'ttkey')))||'';
   $('keyOwner').textContent=user||'';keyEdit=false;syncEng();
@@ -531,22 +535,18 @@ const addUser=()=>{
   const n=$('userName').value.trim().replace(/\s+/g,' ');
   if(!n){$('userName').focus();return}
   if(users.some(u=>u.toLowerCase()===n.toLowerCase())){status(`Gebruiker "${n}" bestaat al in deze browser. Kies hem in de lijst.`);return}
-  const first=!users.length;users.push(n);user=n;
-  if(pendingKey){LS.set(uk(n,'ttkey'),pendingKey);LS.set(uk(n,'engine'),'tomtom');pendingKey=null}
-  else if(first&&legacyKey){LS.set(uk(n,'ttkey'),legacyKey);LS.set(uk(n,'engine'),legacyEng||'tomtom')}
-  if(first){LS.set('rc:ttkey',null);LS.set('rc:engine',null)}
+  users.push(n);user=n;claimPending(n);claimLegacy(n);
   saveUsers();showAdd(false);loadUser();status(`Welkom ${n}! Je gebruiker is aangemaakt.`);
 };
 $('userSave').addEventListener('click',addUser);
 $('userName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addUser()}});
-$('userSel').addEventListener('change',()=>{user=$('userSel').value||null;saveUsers();loadUser();status(user?`Gewisseld naar ${user}.`:'')});
+$('userSel').addEventListener('change',()=>{user=$('userSel').value||null;if(user){claimPending(user);claimLegacy(user)}saveUsers();loadUser();status(user?`Gewisseld naar ${user}.`:'')});
 $('userDel').addEventListener('click',()=>{
   if(!user||!confirm(`Gebruiker "${user}" en zijn TomTom-sleutel uit deze browser verwijderen?`)) return;
   LS.set(uk(user,'ttkey'),null);LS.set(uk(user,'engine'),null);
-  users=users.filter(u=>u!==user);user=users[0]||null;saveUsers();loadUser();status('Gebruiker verwijderd.');
+  users=users.filter(u=>u!==user);user=null;saveUsers();loadUser();status('Gebruiker verwijderd.');
 });
 loadUser();
-if(!user) showAdd(true);
 $('engine').addEventListener('change',()=>{syncEng();if(user)LS.set(uk(user,'engine'),$('engine').value)});
 $('ttkey').addEventListener('change',()=>{if(user)LS.set(uk(user,'ttkey'),$('ttkey').value.trim());keyEdit=false;syncEng()});
 $('clear').addEventListener('click',()=>{$('paste').value='';$('out').innerHTML='';status('');routes=[];drawStops(false)});
