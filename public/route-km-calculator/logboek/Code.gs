@@ -82,20 +82,21 @@ function installeren() {
   if (!ov) ov = ss.insertSheet(TAB_OVERZICHT, 1);
   ov.clear();
   ov.getRange('A1').setValue('Gebruik per persoon (laatste ' + BEWAAR_DAGEN + ' dagen)').setFontWeight('bold').setFontSize(13);
-  // Formules in Engelse notatie (komma's); Google Sheets toont ze in je eigen taal.
-  ov.getRange('A3').setFormula(
-    "=IFERROR(QUERY(Logboek!A:H," +
-    "\"select B, count(B), sum(D), sum(H), max(A) where B is not null group by B order by count(B) desc " +
-    "label B 'Gebruiker', count(B) 'Berekeningen', sum(D) 'Routes', sum(H) 'Km', max(A) 'Laatst gebruikt'\",1)," +
-    "\"Nog geen gebruik\")"
+  // Formules: eerst Engelse notatie (komma's); geeft de Sheet een parseerfout
+  // (bijv. Nederlandse instelling), dan dezelfde formule met puntkomma's.
+  zetFormule(ov.getRange('A3'),
+    '=IFERROR(QUERY(Logboek!A:H,"select B, count(B), sum(D), sum(H), max(A) where B is not null group by B order by count(B) desc ' +
+    "label B 'Gebruiker', count(B) 'Berekeningen', sum(D) 'Routes', sum(H) 'Km', max(A) 'Laatst gebruikt'" + '",1),"Nog geen gebruik")',
+    '=IFERROR(QUERY(Logboek!A:H;"select B, count(B), sum(D), sum(H), max(A) where B is not null group by B order by count(B) desc ' +
+    "label B 'Gebruiker', count(B) 'Berekeningen', sum(D) 'Routes', sum(H) 'Km', max(A) 'Laatst gebruikt'" + '";1);"Nog geen gebruik")'
   );
   ov.getRange('E:E').setNumberFormat('dd-mm-yyyy hh:mm');
   ov.getRange('A3:E3').setFontWeight('bold');
   ov.getRange('G1').setValue('Gebruik per week').setFontWeight('bold').setFontSize(13);
-  ov.getRange('G3').setFormula(
-    "=IFERROR(QUERY({ARRAYFORMULA(IF(Logboek!A2:A=\"\",,YEAR(Logboek!A2:A)&\"-wk\"&TEXT(ISOWEEKNUM(Logboek!A2:A),\"00\"))),Logboek!B2:B}," +
-    "\"select Col1, count(Col2) where Col1 is not null group by Col1 order by Col1 desc label Col1 'Week', count(Col2) 'Berekeningen'\",0)," +
-    "\"Nog geen gebruik\")"
+  const wq = "\"select Col1, count(Col2) where Col1 is not null group by Col1 order by Col1 desc label Col1 'Week', count(Col2) 'Berekeningen'\"";
+  zetFormule(ov.getRange('G3'),
+    '=IFERROR(QUERY({ARRAYFORMULA(IF(Logboek!A2:A="",,YEAR(Logboek!A2:A)&"-wk"&TEXT(ISOWEEKNUM(Logboek!A2:A),"00"))),Logboek!B2:B},' + wq + ',0),"Nog geen gebruik")',
+    '=IFERROR(QUERY({ARRAYFORMULA(IF(Logboek!A2:A="";;YEAR(Logboek!A2:A)&"-wk"&TEXT(ISOWEEKNUM(Logboek!A2:A);"00")))\\Logboek!B2:B};' + wq + ';0);"Nog geen gebruik")'
   );
   ov.getRange('G3:H3').setFontWeight('bold');
 
@@ -103,6 +104,15 @@ function installeren() {
     .filter((t) => t.getHandlerFunction() === 'opschonen')
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('opschonen').timeBased().everyDays(1).atHour(3).create();
+}
+
+function zetFormule(cel, engels, nederlands) {
+  cel.setFormula(engels);
+  SpreadsheetApp.flush();
+  if (/^#(ERROR|FOUT)/i.test(String(cel.getDisplayValue()))) {
+    cel.setFormula(nederlands);
+    SpreadsheetApp.flush();
+  }
 }
 
 /** Verwijdert regels ouder dan BEWAAR_DAGEN. Draait elke nacht automatisch. */
