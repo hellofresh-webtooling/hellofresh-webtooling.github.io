@@ -8,6 +8,7 @@
  * Installatie: zie de uitleg die bij dit bestand hoort (stap 1 t/m 5).
  */
 
+const SHEET_ID = '1FnLeeltN_R-62qg0-FIvbq2HI3iIHNUmWxIZTHOWv14'; // Route km-calculator – gebruikslogboek
 const BEWAAR_DAGEN = 90;
 const TAB_LOG = 'Logboek';
 const TAB_OVERZICHT = 'Overzicht';
@@ -57,7 +58,7 @@ function antwoord(t) {
 }
 
 function tabLog() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(TAB_LOG);
   if (!sh) {
     sh = ss.insertSheet(TAB_LOG, 0);
@@ -76,7 +77,7 @@ function tabLog() {
  */
 function installeren() {
   tabLog();
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let ov = ss.getSheetByName(TAB_OVERZICHT);
   if (!ov) ov = ss.insertSheet(TAB_OVERZICHT, 1);
   ov.clear();
