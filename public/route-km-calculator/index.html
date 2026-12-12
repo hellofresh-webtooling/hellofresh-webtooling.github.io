@@ -163,7 +163,8 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li><b>Blauwe ⚡-bolletjes</b> = de Electra-snellaadstations in Nederland. Met onze Electra-laadpas kun je bij Electra én bij Fastned laden.</li>
         <li><b>Alle andere laadpalen</b> hebben een kleur per laadsnelheid: <span class="lgd" style="background:#7b2cbf"></span> <b>paars</b> = ultrasnel (150 kW of meer), <span class="lgd" style="background:#e63946"></span> <b>rood</b> = snel (50–149 kW), <span class="lgd" style="background:#f77f00"></span> <b>oranje</b> = semi-snel (23–49 kW), <span class="lgd" style="background:#2a9d8f"></span> <b>groen</b> = normaal (tot 22 kW, gewone paal).</li>
         <li>Rechtsboven op de kaart zet je elk soort aan of uit. <b>Normaal (groen)</b> staat standaard uit; zet je hem aan, dan verschijnen ze pas als je inzoomt op een stad of wijk (het zijn er tienduizenden).</li>
-        <li>De gegevens van de overige laadpalen komen uit OpenStreetMap. Bij een snellader zonder bekend vermogen gaat de tool uit van <b>snel</b>. Controleer bij twijfel in je laadapp.</li>
+        <li><b>Alleen palen voor de Electra-laadpas:</b> de kaart toont alleen openbare laadpalen waar de Electra-laadpas werkt. Tesla Superchargers en privé-palen (bijv. alleen voor klanten of bewoners) worden weggelaten. Electra laat je bij vrijwel alle andere openbare netwerken laden; daar betaal je het tarief van de exploitant.</li>
+        <li>De gegevens van de overige laadpalen komen uit OpenStreetMap. Bij een snellader zonder bekend vermogen gaat de tool uit van <b>snel</b>. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
       </ul>
       <p><b>Laadstop toevoegen:</b></p>
       <ol class="hsteps">
@@ -355,7 +356,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
 </div>
 <section class="card mapcard">
   <h2>Kaart</h2>
-  <p class="foot" style="margin:4px 0 0"><span class="lgd fn">⚡</span> Fastned &nbsp; <span class="lgd el">⚡</span> Electra &nbsp; <span class="lgd" style="background:#7b2cbf"></span> ultrasnel ≥150 kW &nbsp; <span class="lgd" style="background:#e63946"></span> snel 50–149 kW &nbsp; <span class="lgd" style="background:#f77f00"></span> semi-snel 23–49 kW &nbsp; <span class="lgd" style="background:#2a9d8f"></span> normaal ≤22 kW<br>Klik op een laadpunt voor adres en vermogen, en om het als laadstop toe te voegen. Rechtsboven op de kaart zet je soorten aan of uit.</p>
+  <p class="foot" style="margin:4px 0 0"><span class="lgd fn">⚡</span> Fastned &nbsp; <span class="lgd el">⚡</span> Electra &nbsp; <span class="lgd" style="background:#7b2cbf"></span> ultrasnel ≥150 kW &nbsp; <span class="lgd" style="background:#e63946"></span> snel 50–149 kW &nbsp; <span class="lgd" style="background:#f77f00"></span> semi-snel 23–49 kW &nbsp; <span class="lgd" style="background:#2a9d8f"></span> normaal ≤22 kW<br>Alleen openbare palen waar de Electra-laadpas werkt (geen Tesla, geen privé-palen). Klik op een laadpunt voor adres en vermogen, en om het als laadstop toe te voegen. Rechtsboven op de kaart zet je soorten aan of uit.</p>
   <div id="map"></div>
   <p class="foot" id="acHint" style="margin:6px 0 0;color:var(--forest);font-weight:600"></p>
   <p class="foot" id="mapInfo" style="margin:8px 0 0"></p>
@@ -757,19 +758,30 @@ function osmCh(e){
   const op=t.operator||t.brand||t.network||'';
   const socks=Object.keys(t).map(k=>k.match(/^socket:([a-z0-9_]+)$/)).filter(Boolean).map(m=>{const n=t[m[0]];return (SOCK[m[1]]||m[1])+(/^\d+$/.test(n)&&n!=='1'?` ×${n}`:'')});
   const addr=t['addr:street']?`${t['addr:street']} ${t['addr:housenumber']||''}, ${t['addr:postcode']||''} ${t['addr:city']||''}`.replace(/\s+/g,' ').replace(/ ,/g,',').trim():'';
+  if(!cardOk(t)) return null;
   return {id:'osm:'+e.type[0]+e.id,net:'osm',cls:speedClass(t),kwMax:kwOf(t),dc:isDC(t),op,socks,addr:addr||null,
     name:(t.name&&op&&!t.name.toLowerCase().includes(op.toLowerCase())?`${op} – ${t.name}`:t.name||op||'Laadpunt'),lat,lon,src:'osm'};
 }
+// Bruikbaar met de Electra-laadpas? Electra: werkt op vrijwel alle openbare netwerken (roaming).
+// Niet: Tesla Superchargers (Electra staat niet op Tesla's lijst van laadpasaanbieders) en niet-openbare palen.
+const NOT_PUBLIC=/^(private|no|customers|permit|employees|delivery|residents|permissive_customers|members)$/i;
+function cardOk(t){
+  const who=[t.operator,t.brand,t.network,t.name].join(' ');
+  if(/tesla/i.test(who)||Object.keys(t).some(k=>/^socket:tesla_supercharger/.test(k))) return false;
+  if(NOT_PUBLIC.test(t.access||'')) return false;
+  if(t['authentication:membership_card']==='no'&&t['authentication:nfc']!=='yes'&&t['authentication:app']!=='yes') return false;
+  return true;
+}
 const isOwnNet=c=>/fastned|electra(?!clear|bel)/i.test(c.op||'')||/^fastned/i.test(c.name);
 async function loadFastAll(){
-  try{const c=JSON.parse(localStorage.getItem('rc:snel1')||'null');if(c&&Date.now()-c.t<7*864e5) return c}catch{}
-  const ql=`[out:json][timeout:95];(nwr["amenity"="charging_station"][~"^socket:(type2_combo|chademo|tesla_supercharger|tesla_supercharger_ccs)$"~"."]${BB};nwr["amenity"="charging_station"][~"(:output|^maxpower)$"~"([2-9][0-9]|[1-9][0-9]{2}) ?kW"]${BB};);out center tags;`;
+  try{const c=JSON.parse(localStorage.getItem('rc:snel2')||'null');if(c&&Date.now()-c.t<7*864e5) return c}catch{}
+  const ql=`[out:json][timeout:95];(nwr["amenity"="charging_station"][~"^socket:(type2_combo|chademo)$"~"."]${BB};nwr["amenity"="charging_station"][~"(:output|^maxpower)$"~"([2-9][0-9]|[1-9][0-9]{2}) ?kW"]${BB};);out center tags;`;
   const els=await overpass(ql,100000);
   if(!els) return {t:0,list:[],failed:true};
   const list=els.map(osmCh).filter(c=>c&&c.cls!=='ac'&&!isOwnNet(c))
     .map(c=>[+c.lat.toFixed(5),+c.lon.toFixed(5),c.cls,c.kwMax,c.name,c.op,c.socks.join(', '),c.addr||'',c.id,c.dc?1:0]);
   const res={t:Date.now(),list};
-  try{localStorage.setItem('rc:snel1',JSON.stringify(res))}catch{}
+  try{localStorage.setItem('rc:snel2',JSON.stringify(res))}catch{}
   return res;
 }
 const unpack=a=>({lat:a[0],lon:a[1],cls:a[2],kwMax:a[3],name:a[4],op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:a[8],dc:!!a[9],net:'osm',src:'osm'});
@@ -837,7 +849,7 @@ function popupHtml(ch){
   }
   const g=`https://www.google.com/maps/search/?api=1&query=${ch.lat.toFixed(6)},${ch.lon.toFixed(6)}`;
   const net=ch.net==='electra'?'<span class="lgd el">⚡</span> ':ch.net==='osm'?`<span class="lgd" style="background:${SPC[ch.cls]}"></span> `:'<span class="lgd fn">⚡</span> ';
-  const info=ch.net==='osm'?`<div class="muted"><b style="color:${SPC[ch.cls]}">${esc(SPL[ch.cls])}</b>${ch.kwMax?` · tot ${ch.kwMax} kW`:ch.dc?' · snellader, vermogen onbekend':' · vermogen onbekend'}</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}`:'';
+  const info=ch.net==='osm'?`<div class="muted"><b style="color:${SPC[ch.cls]}">${esc(SPL[ch.cls])}</b>${ch.kwMax?` · tot ${ch.kwMax} kW`:ch.dc?' · snellader, vermogen onbekend':' · vermogen onbekend'}</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
   return `<div class="ppop"><b>${net}${esc(ch.name)}</b>${ch.src==='benadering'?'<div class="muted">Locatie bij benadering (verzorgingsplaats uit OpenStreetMap)</div>':''}<div class="muted" data-padr>${ch.addr?'Adres: '+esc(ch.addr):'Adres opzoeken…'}</div>${ch.kw?`<div class="muted">Snelladen tot ${ch.kw} kW · laden met de Electra-laadpas</div>`:''}${info}<div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
 }
 function posOptions(r){
@@ -959,7 +971,7 @@ if(window.L){
     if(!r) return;
     if(r.failed){$('osmInfo').textContent='Overige laadpalen (OpenStreetMap) konden nu niet geladen worden. Herlaad de pagina later.';return}
     addOsm(r.list.map(unpack));buildCtl();
-    $('osmInfo').textContent=`Overige laadpalen uit OpenStreetMap: ${spCount.ultra||0} ultrasnel, ${spCount.snel||0} snel, ${spCount.semi||0} semi-snel. Normale laadpalen (groen) zet je rechtsboven aan; die verschijnen als je inzoomt.`;
+    $('osmInfo').textContent=`Overige openbare laadpalen waar de Electra-laadpas werkt (OpenStreetMap, zonder Tesla en privé-palen): ${spCount.ultra||0} ultrasnel, ${spCount.snel||0} snel, ${spCount.semi||0} semi-snel. Normale laadpalen (groen) zet je rechtsboven aan; die verschijnen als je inzoomt.`;
   });
 }else{$('mapInfo').textContent='Kaart kon niet laden (geen internet?). De calculator werkt wel.'}
 window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
