@@ -564,7 +564,7 @@ function render(){
 }
 // ---- gebruikslogboek (Google Sheet via Apps Script) ----
 // Plak hier de Web-app-URL van het Apps Script. Leeg = er wordt niets gelogd.
-const LOG_URL='';
+const LOG_URL='https://script.google.com/macros/s/AKfycbx-Q1DguDFcabSmlE0e49TQqVtEnnYX5osN7xxFA_usaHCu65Ym6S3AuJ-uLpG3e-qu2w/exec';
 if(LOG_URL) document.getElementById('logNotice').classList.remove('hidden');
 function logUse(soort,list){
   if(!LOG_URL||!user) return;
