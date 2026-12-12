@@ -121,6 +121,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
       </ol>
       <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner en de totale km vastgelegd. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
       <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
     </section>
 
@@ -561,6 +562,22 @@ function render(){
     `<tr class="tot"><td>Totaal</td><td class="n">${ok.reduce((s,r)=>s+r.stops.length,0)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).out,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+r.res.stopsD,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).hub,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).total,0),1)}</td>${ok.some(r=>r.res.alt&&!r.res.alt.err)?`<td class="n">${km(ok.reduce((s,r)=>s+(r.res.alt&&!r.res.alt.err?r.res.alt.total:0),0),1)}</td>`:''}</tr></tbody></table></section>`+html;
   $('out').innerHTML=html;
 }
+// ---- gebruikslogboek (Google Sheet via Apps Script) ----
+// Plak hier de Web-app-URL van het Apps Script. Leeg = er wordt niets gelogd.
+const LOG_URL='';
+if(LOG_URL) document.getElementById('logNotice').classList.remove('hidden');
+function logUse(soort,list){
+  if(!LOG_URL||!user) return;
+  try{
+    const ok=list.filter(r=>r.res);
+    const body=JSON.stringify({v:1,soort,gebruiker:user,
+      routes:list.length,berekend:ok.length,
+      stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
+      routeplanner:$('engine').value,
+      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10});
+    fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
+  }catch{}
+}
 $('go').addEventListener('click',async()=>{
   routes=buildRoutes($('paste').value);
   if(!routes.length){$('out').innerHTML='';status('Geen adressen gevonden. Elk adres moet een postcode hebben (bijv. 8017KR).');return}
@@ -569,6 +586,7 @@ $('go').addEventListener('click',async()=>{
   drawStops(true);
   status(`Klaar: ${routes.filter(r=>r.res).length} van ${routes.length} route(s) berekend.`);
   $('go').disabled=false;
+  logUse('berekenen',routes);
 });
 $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return;const r=routes[b.dataset.i];if(!r||!r.res) return;
