@@ -165,7 +165,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Kleur: <span class="lgd" style="background:#e03131"></span> <b>rood</b> = aan de snelweg (op of bij een verzorgingsplaats of parkeerplaats langs de snelweg), <span class="lgd" style="background:#2f9e44"></span> <b>groen</b> = niet aan de snelweg (in de stad, bij een winkel, enz.).</li>
         <li>Grootte: hoe groter de stip, hoe sneller de paal. Met <b>Laadsnelheid tonen</b> onder de kaart laat je alleen snelle (50 kW+) of ultrasnelle (150 kW+) palen zien.</li>
         <li><b>Alleen palen voor de Electra-laadpas:</b> de kaart toont alleen openbare laadpalen waar de Electra-laadpas werkt. Tesla Superchargers en privé-palen (bijv. alleen voor klanten of bewoners) worden weggelaten. Electra laat je bij vrijwel alle andere openbare netwerken laden; daar betaal je het tarief van de exploitant.</li>
-        <li>De gegevens van de overige laadpalen komen uit OpenStreetMap. Bij een snellader zonder bekend vermogen gaat de tool uit van 50 kW. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
+        <li>De gegevens van de overige laadpalen komen uit de officiële landelijke laadpuntdata van NDW (DOT-NL), waar exploitanten hun openbare laadpunten verplicht melden. De lijst wordt elke nacht automatisch bijgewerkt. Of een paal aan de snelweg ligt, bepaalt de tool met het Nationaal Wegenbestand van Rijkswaterstaat: binnen 250 meter van een verzorgings- of parkeerplaats langs een rijksweg. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
       </ul>
       <p><b>Laadstop toevoegen:</b></p>
       <ol class="hsteps">
@@ -364,7 +364,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
   <p class="foot" id="osmInfo" style="margin:4px 0 0"></p>
 </section>
 </div>
-  <p class="foot">Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst (185, peildatum 1-12-2026) en Electra-stationskaart (24, peildatum 12-12-2026); coördinaten van fastnedcharging.com, Open Charge Map (CC BY 4.0) en Rijkswaterstaat-hectometerpalen (PDOK). Nieuwe Fastned-stations en alle overige laadpalen uit OpenStreetMap (© OpenStreetMap-bijdragers). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
+  <p class="foot">Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst (185, peildatum 1-12-2026) en Electra-stationskaart (24, peildatum 12-12-2026); coördinaten van fastnedcharging.com, Open Charge Map (CC BY 4.0) en Rijkswaterstaat-hectometerpalen (PDOK). Nieuwe Fastned-stations uit OpenStreetMap (© OpenStreetMap-bijdragers). Overige laadpalen: NDW DOT-NL; snelwegen: Nationaal Wegenbestand (Rijkswaterstaat/PDOK). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -766,23 +766,17 @@ function cardOk(t){
   return true;
 }
 const isOwnNet=c=>/fastned|electra(?!clear|bel)/i.test(c.op||'')||/^fastned/i.test(c.name);
+// Laadpalen met vaste kabel: kant-en-klaar bestand dat elke nacht door GitHub wordt gemaakt
+// uit NDW DOT-NL (alle openbare laadpunten) en het Nationaal Wegenbestand (snelweg ja/nee).
+let lpMeta=null;
 async function loadFastAll(){
-  try{const c=JSON.parse(localStorage.getItem('rc:kabel1')||'null');if(c&&Date.now()-c.t<7*864e5) return c}catch{}
-  const ql=`[out:json][timeout:95];(nwr["amenity"="charging_station"][~"^socket:(type2_combo|chademo|type2_cable)$"~"."]${BB};nwr["amenity"="charging_station"][~"(:output|^maxpower)$"~"([5-9][0-9]|[1-9][0-9]{2}) ?kW"]${BB};);out center tags;nwr["highway"~"^(services|rest_area)$"]${BB};out bb;`;
-  const els=await overpass(ql,100000);
-  if(!els) return {t:0,list:[],failed:true};
-  const svcW=[],svcN=[];
-  for(const e of els){if(e.tags&&e.tags.amenity==='charging_station') continue;
-    if(e.bounds) svcW.push(e.bounds); else if(e.lat!=null) svcN.push({lat:e.lat,lon:e.lon});}
-  const onHw=c=>svcW.some(b=>c.lat>=b.minlat-.0012&&c.lat<=b.maxlat+.0012&&c.lon>=b.minlon-.0018&&c.lon<=b.maxlon+.0018)
-    ||svcN.some(n=>Math.abs(n.lat-c.lat)<.005&&Math.abs(n.lon-c.lon)<.008&&dist(n,c)<350);
-  const list=els.filter(e=>e.tags&&e.tags.amenity==='charging_station').map(osmCh).filter(c=>c&&!isOwnNet(c))
-    .map(c=>[+c.lat.toFixed(5),+c.lon.toFixed(5),onHw(c)?'snelweg':'overig',c.kwMax,c.name,c.op,c.socks.join(', '),c.addr||'',c.id,c.dc?1:0]);
-  const res={t:Date.now(),list};
-  try{localStorage.setItem('rc:kabel1',JSON.stringify(res))}catch{}
-  return res;
+  try{
+    const r=await fetch('laadpalen.json',{cache:'no-cache'});
+    if(!r.ok) return {list:[],failed:true,missing:r.status===404};
+    const j=await r.json();lpMeta=j;return {list:j.list||[]};
+  }catch{return {list:[],failed:true}}
 }
-const unpack=a=>({lat:a[0],lon:a[1],loc:a[2],kwMax:a[3],name:a[4],op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:a[8],dc:!!a[9],net:'osm',src:'osm'});
+const unpack=a=>({lat:a[0],lon:a[1],loc:a[2]?'snelweg':'overig',kwMax:a[3],name:a[4]||a[5]||'Laadpunt',op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:'ndw:'+a[8],dc:!!a[9],n:a[10]||0,net:'osm',src:'ndw'});
 const speedTxt=c=>c.kwMax?`tot ${c.kwMax} kW`+(c.kwMax>=150?' (ultrasnel)':c.kwMax>=50?' (snel)':c.kwMax>22?' (semi-snel)':' (normaal)'):c.dc?'snellader, vermogen onbekend':'vermogen onbekend';
 const FN_MISSING=[];
 const FN_TOTAL=FN_KNOWN.length+FN_MISSING.length;
@@ -848,7 +842,7 @@ function popupHtml(ch){
   }
   const g=`https://www.google.com/maps/search/?api=1&query=${ch.lat.toFixed(6)},${ch.lon.toFixed(6)}`;
   const net=ch.net==='electra'?'<span class="lgd el">⚡</span> ':ch.net==='osm'?`<span class="lgd" style="background:${LOCC[ch.loc]}"></span> `:'<span class="lgd fn">⚡</span> ';
-  const info=ch.net==='osm'?`<div class="muted"><b style="color:${LOCC[ch.loc]}">${esc(LOCL[ch.loc])}</b> · ${esc(speedTxt(ch))}</div><div class="muted">🔌 Vaste kabel aan de paal, geen eigen laadkabel nodig</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
+  const info=ch.net==='osm'?`<div class="muted"><b style="color:${LOCC[ch.loc]}">${esc(LOCL[ch.loc])}</b> · ${esc(speedTxt(ch))}</div><div class="muted">🔌 Vaste kabel aan de paal, geen eigen laadkabel nodig${ch.n?` · ${ch.n} laadpunt${ch.n>1?'en':''}`:''}</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
   return `<div class="ppop"><b>${net}${esc(ch.name)}</b>${ch.src==='benadering'?'<div class="muted">Locatie bij benadering (verzorgingsplaats uit OpenStreetMap)</div>':''}<div class="muted" data-padr>${ch.addr?'Adres: '+esc(ch.addr):'Adres opzoeken…'}</div>${ch.kw?`<div class="muted">Snelladen tot ${ch.kw} kW · laden met de Electra-laadpas</div>`:''}${info}<div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
 }
 function posOptions(r){
@@ -896,7 +890,6 @@ function osmMarker(ch){
 }
 function addOsm(list){
   for(const ch of list){
-    if([...chargers,...elChargers].some(o=>Math.abs(o.lat-ch.lat)<.002&&Math.abs(o.lon-ch.lon)<.003&&dist(o,ch)<150)) continue;
     osmAll.push(ch);
   }
   drawOsm();
@@ -951,14 +944,14 @@ if(window.L){
       :`${onList} van ${FN_TOTAL} officiële Fastned-locaties op de kaart${approx?` (${approx} bij benadering)`:''}${res.extra.length?`, plus ${res.extra.length} extra uit OpenStreetMap`:''}.`;
     t+=` Electra: ${EL_KNOWN.length} locaties (blauw).`;
     $('mapInfo').innerHTML=esc(t)+(!res.failed&&res.notFound.length?` <details style="margin-top:4px"><summary>${res.notFound.length} locaties niet gevonden in OpenStreetMap</summary>${esc(res.notFound.join(', '))}</details>`:'');
-    $('osmInfo').textContent='Overige laadpalen met vaste kabel worden opgehaald (de eerste keer kan dit even duren)…';
-    return loadFastAll();
-  }).then(r=>{
-    if(!r) return;
-    if(r.failed){$('osmInfo').textContent='Overige laadpalen (OpenStreetMap) konden nu niet geladen worden. Herlaad de pagina later.';return}
-    addOsm(r.list.map(unpack));buildCtl();
+  });
+  $('osmInfo').textContent='Overige laadpalen met vaste kabel worden geladen…';
+  loadFastAll().then(r=>{
+    if(r.failed){$('osmInfo').textContent=r.missing?'De laadpalenlijst wordt vannacht voor het eerst klaargezet. Probeer het later opnieuw.':'Overige laadpalen konden nu niet geladen worden. Herlaad de pagina later.';return}
+    addOsm(r.list.map(unpack).filter(c=>!isOwnNet(c)));buildCtl();
     const nH=osmAll.filter(c=>c.loc==='snelweg').length;
-    $('osmInfo').textContent=`Overige openbare laadpalen met vaste kabel waar de Electra-laadpas werkt (OpenStreetMap, zonder Tesla en privé-palen): ${osmAll.length}, waarvan ${nH} aan de snelweg.`;
+    const dt=lpMeta?.bijgewerkt?new Date(lpMeta.bijgewerkt).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'';
+    $('osmInfo').textContent=`Overige openbare laadlocaties met vaste kabel waar de Electra-laadpas werkt: ${osmAll.length}, waarvan ${nH} aan de snelweg (zonder Tesla en palen alleen voor klanten). Bron: NDW, officiële laadpuntdata${dt?`, bijgewerkt ${dt}`:''}.`;
   });
 }else{$('mapInfo').textContent='Kaart kon niet laden (geen internet?). De calculator werkt wel.'}
 window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
