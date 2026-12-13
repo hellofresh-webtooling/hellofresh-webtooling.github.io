@@ -1,0 +1,45 @@
+name: Laadpalen bijwerken (route-km-calculator)
+
+on:
+  schedule:
+    - cron: "23 2 * * *"   # elke nacht om ±03:23 Nederlandse tijd
+  workflow_dispatch:         # ook handmatig uitvoerbaar
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/laadpalen.mjs'
+      - '.github/workflows/laadpalen.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: laadpalen
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Laadpalen ophalen en filteren
+        run: node --max-old-space-size=6144 src/scripts/laadpalen.mjs site/route-km-calculator/laadpalen.json
+      - name: Opslaan op gh-pages
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add route-km-calculator/laadpalen.json
+          if git diff --cached --quiet; then echo "Geen wijzigingen."; exit 0; fi
+          git commit -m "Laadpalen bijgewerkt (NDW DOT-NL)"
+          git push
