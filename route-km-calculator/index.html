@@ -161,15 +161,17 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li><b>Gekleurde stippen en lijn</b> = jouw stops en de route over de wegen. Elke route heeft een eigen kleur. Ga met de muis op een stip staan voor het adres.</li>
         <li><b>Gele ⚡-bolletjes</b> = alle 185 Fastned-laadstations in Nederland.</li>
         <li><b>Blauwe ⚡-bolletjes</b> = de Electra-snellaadstations in Nederland. Met onze Electra-laadpas kun je bij Electra én bij Fastned laden.</li>
+        <li>Fastned en Electra houden altijd hun eigen kleur (geel en blauw), ook als ze aan de snelweg liggen. De meeste Fastned-stations liggen op een verzorgingsplaats.</li>
         <li><b>Alle andere laadpalen</b> staan er alleen op als ze een <b>vaste kabel</b> hebben: je hebt dan geen eigen laadkabel nodig. Dat zijn alle snelladers (CCS/CHAdeMO) en gewone palen met een vaste Type 2-kabel. Palen met alleen een stopcontact (eigen kabel nodig) worden niet getoond.</li>
         <li>Kleur: <span class="lgd" style="background:#e03131"></span> <b>rood</b> = aan de snelweg (op of bij een verzorgingsplaats of parkeerplaats langs de snelweg), <span class="lgd" style="background:#2f9e44"></span> <b>groen</b> = niet aan de snelweg (in de stad, bij een winkel, enz.).</li>
         <li>Grootte: hoe groter de stip, hoe sneller de paal. Met <b>Laadsnelheid tonen</b> onder de kaart laat je alleen snelle (50 kW+) of ultrasnelle (150 kW+) palen zien.</li>
+        <li><b>Aan- en uitzetten:</b> rechtsboven op de kaart zet je Fastned, Electra, "aan de snelweg" en "niet aan de snelweg" los aan of uit. Is de kaart smal, klik dan eerst op het <b>lagen-icoon</b> (de gestapelde vierkantjes) rechtsboven.</li>
         <li><b>Alleen palen voor de Electra-laadpas:</b> de kaart toont alleen openbare laadpalen waar de Electra-laadpas werkt. Tesla Superchargers en privé-palen (bijv. alleen voor klanten of bewoners) worden weggelaten. Electra laat je bij vrijwel alle andere openbare netwerken laden; daar betaal je het tarief van de exploitant.</li>
         <li>De gegevens van de overige laadpalen komen uit de officiële landelijke laadpuntdata van NDW (DOT-NL), waar exploitanten hun openbare laadpunten verplicht melden. De lijst wordt elke nacht automatisch bijgewerkt. Of een paal aan de snelweg ligt, bepaalt de tool met het Nationaal Wegenbestand van Rijkswaterstaat: binnen 250 meter van een verzorgings- of parkeerplaats langs een rijksweg. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
       </ul>
       <p><b>Laadstop toevoegen:</b></p>
       <ol class="hsteps">
-        <li>Klik op een ⚡-station. Je ziet de naam en het dichtstbijzijnde adres.</li>
+        <li>Klik op een ⚡-station of een rode/groene stip. Je ziet de naam en het adres. Bij rode en groene stippen zie je ook het vermogen, de aansluitingen (CCS, CHAdeMO of Type 2 met vaste kabel), het aantal laadpunten en de exploitant.</li>
         <li>Kies bij <i>Plek in de route</i> waar de laadstop moet komen (aan het begin, na een bepaalde stop of aan het eind). Bij meerdere routes kies je eerst de route.</li>
         <li>Klik op <b>Toevoegen aan berekening</b>. De route wordt opnieuw berekend en je ziet hoeveel km de <b>omweg</b> kost.</li>
         <li>Spijt? Klik bij de route op <b>verwijder</b> naast de laadstop.</li>
@@ -208,6 +210,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
       <h3>Problemen oplossen</h3>
       <dl class="hdl">
         <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in Claude of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
+        <dt>Geen rode of groene stippen op de kaart</dt><dd>Onder de kaart staat dan een melding. De lijst met laadpalen wordt elke nacht vernieuwd; lukt het laden even niet, herlaad de pagina dan later. Kijk ook of "aan de snelweg" en "niet aan de snelweg" rechtsboven op de kaart aan staan, en of <b>Laadsnelheid tonen</b> niet op 150 kW+ staat.</dd>
         <dt>"Adres niet gevonden"</dt><dd>De postcode of het huisnummer klopt niet. Controleer de stop in het routesysteem.</dd>
         <dt>"Routedienst is druk / niet bereikbaar"</dt><dd>Wacht een minuut en klik opnieuw op <b>Bereken km</b>.</dd>
         <dt>"TomTom weigert de sleutel"</dt><dd>Kies <b>OSRM</b> om door te werken en meld het bij Leroy.</dd>
