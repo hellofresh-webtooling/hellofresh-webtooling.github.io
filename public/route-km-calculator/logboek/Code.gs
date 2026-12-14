@@ -217,14 +217,14 @@ function analyseMaken(ss) {
 
   kop('H30', 'OSRM vs TomTom', 'Routes berekend met "Beide".');
   zetQuery(an.getRange('H33'), 'Routes!A:Q',
-    "select count(D), avg(G), avg(L) where L is not null and K = 'tomtom' label count(D) 'Routes', avg(G) 'Gem. TomTom km', avg(L) 'Gem. OSRM km'", 1, 'Nog geen routes met "Beide"');
+    "select count(D), avg(G), avg(L) where L is not null and K = 'tomtom' label count(D) 'Routes', avg(G) 'Gem. TomTom km', avg(L) 'Gem. OSRM km'", 1, 'Nog geen routes met Beide');
   vet('H33:J33');
 
   kop('O30', 'Problemen', 'Per soort, laatste ' + BEWAAR_DAGEN + ' dagen.');
   zetQuery(an.getRange('O33'), 'Problemen!A:E',
     "select C, count(C), max(A) where C is not null group by C order by count(C) desc label C 'Soort probleem', count(C) 'Aantal', max(A) 'Laatst'", 1, 'Geen problemen');
   vet('O33:Q33');
-  an.getRange('Q:Q').setNumberFormat('dd-mm-yyyy hh:mm');
+  an.getRange('Q34:Q200').setNumberFormat('dd-mm-yyyy hh:mm');
 
   kop('A55', 'Gebruik van functies', 'Hoe vaak worden knoppen en de kaart gebruikt?');
   zetQuery(an.getRange('A58'), 'Functies!A:C',
@@ -267,5 +267,17 @@ function opschonen() {
     for (let i = a.length - 1; i >= 0; i--) {
       if (a[i][0] instanceof Date && a[i][0].getTime() < grens) sh.deleteRow(i + 2);
     }
+  });
+}
+
+/** Hulpfunctie: verwijdert alle testregels (gebruiker "TEST Claude") uit alle tabbladen. */
+function testregelsVerwijderen() {
+  Object.keys(TABS).forEach(naam => {
+    const sh = tab(naam);
+    const kol = naam === 'Routes' ? 5 : 2;
+    const n = sh.getLastRow() - 1;
+    if (n < 1) return;
+    const v = sh.getRange(2, kol, n, 1).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (v[i][0] === 'TEST Claude') sh.deleteRow(i + 2);
   });
 }
