@@ -127,7 +127,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
       </ol>
       <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
-      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken en de totale km vastgelegd. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken en de totale km vastgelegd, plus per route de km (heen, tussen de stops, terug), toegevoegde laadstops, km-correcties, problemen (zoals adressen die niet gevonden worden, alleen met postcodecijfers) en welke functies je gebruikt. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
       <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
     </section>
 
@@ -408,7 +408,7 @@ function parseRuiam(text){
     const pc=body.match(PC);if(!pc) return;
     const a=splitAddr(body.slice(0,pc.index));if(!a) return;
     const cm=body.slice(pc.index+pc[0].length).match(/^\s*([^,]*?)\s*,\s*NL/);
-    out.push({route:m[2],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
+    out.push({route:m[2],ymd:m[1],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
       city:cm?cm[1].replace(/\s+/g,' ').trim():'',hub:m[3]==='9999'||/^hub\b/i.test(nm?nm[2]:'')});
   });
   return out;
@@ -426,7 +426,8 @@ function parsePlain(text){
 function buildRoutes(text){
   let s=parseRuiam(text);if(!s.length) s=parsePlain(text);
   const by=new Map();for(const x of s){if(!by.has(x.route)) by.set(x.route,[]);by.get(x.route).push(x)}
-  return [...by].map(([nr,l])=>({nr,all:l,stops:l.filter(x=>!x.hub)}));
+  const ymd=l=>{const d=(l.find(x=>x.ymd)||{}).ymd;return d?`20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}`:''};
+  return [...by].map(([nr,l])=>({nr,datum:ymd(l),all:l,stops:l.filter(x=>!x.hub)}));
 }
 
 // ---- adressen ----
@@ -499,6 +500,7 @@ async function calc(r){
   if(!list.length) throw new Error('Geen stops gevonden (alleen hub-regels).');
   const geo=await geocodeAll(list,label);
   const miss=list.filter((_,i)=>!geo[i]);
+  r.probs=miss.map(s=>({type:'adres niet gevonden',pc4:s.pc.slice(0,4)}));
   if(miss.length) throw new Error('Adres niet gevonden: '+miss.map(s=>`${s.street} ${s.nr}${s.letter} (${s.pc})`).join('; '));
   const base=list.map((s,i)=>({...geo[i],isHub:s.hub,label:s.hub?'Hub':(s.num||String(i+1)),text:`${s.street} ${s.nr}${s.letter}${s.add?'-'+s.add:''}, ${s.city}`}));
   const ex=r.extra||[], pts=[];
@@ -585,20 +587,39 @@ function render(){
 // Plak hier de Web-app-URL van het Apps Script. Leeg = er wordt niets gelogd.
 const LOG_URL='https://script.google.com/macros/s/AKfycbx-Q1DguDFcabSmlE0e49TQqVtEnnYX5osN7xxFA_usaHCu65Ym6S3AuJ-uLpG3e-qu2w/exec';
 if(LOG_URL) document.getElementById('logNotice').classList.remove('hidden');
+function post(o){
+  if(!LOG_URL) return;
+  try{fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({v:3,gebruiker:user||'(geen naam)',...o})}).catch(()=>{})}catch{}
+}
+const r1=m=>Math.round((m||0)/100)/10;
+function routeInfo(r){
+  const x=r.res,v=view(x),ex=r.extra||[];
+  return {nr:r.nr,datum:r.datum||'',stops:r.stops.length,km:r1(v.total),heen:r1(v.out),tussen:r1(x.stopsD),terug:r1(v.hub),
+    eng:x.eng,osrm:x.alt&&!x.alt.err?r1(x.alt.total):'',laadstops:ex.length,omweg:x.baseD!=null?r1(x.total-x.baseD):0,
+    corr:(v.cOut||v.cHub)?1:0,pc4:x.pc4First||''};
+}
 function logUse(soort,list){
   if(!LOG_URL||!user) return;
   try{
     const ok=list.filter(r=>r.res);
     const tt=ttCalls;ttCalls=0;
     if(soort==='herberekenen'&&!tt) return;
-    const body=JSON.stringify({v:2,soort,gebruiker:user,tt,
+    const probs=[];
+    list.forEach(r=>{
+      (r.probs||[]).forEach(p=>probs.push({...p,route:r.nr}));
+      if(r.err&&!(r.probs||[]).length) probs.push({type:/TomTom/.test(r.err)?(r.err.match(/fout \d+/)?.[0]?'TomTom '+r.err.match(/fout \d+/)[0]:'TomTom'):'berekening mislukt',route:r.nr,pc4:''});
+      if(r.res) r.res.pts.filter(p=>p.warn).forEach(()=>probs.push({type:'adres benaderd',route:r.nr,pc4:''}));
+    });
+    post({soort,tt,
       routes:list.length,berekend:ok.length,
       stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
       routeplanner:$('engine').value,
-      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10});
-    fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
+      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10,
+      routeDetails:soort==='berekenen'?ok.map(routeInfo):[],problemen:probs});
   }catch{}
 }
+const logFunctie=naam=>post({soort:'functie',functie:naam});
 $('go').addEventListener('click',async()=>{
   routes=buildRoutes($('paste').value);
   if(!routes.length){$('out').innerHTML='';status('Geen adressen gevonden. Elk adres moet een postcode hebben (bijv. 8017KR).');return}
@@ -609,17 +630,21 @@ $('go').addEventListener('click',async()=>{
   $('go').disabled=false;
   logUse('berekenen',routes);
 });
+$('out').addEventListener('click',e=>{const a=e.target.closest('a');if(!a) return;
+  if(a.classList.contains('gmb')) logFunctie('Google Maps – hele route');
+  else if(/check Google Maps/.test(a.textContent)) logFunctie('Google Maps – check heen/terug');});
 $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return;const r=routes[b.dataset.i];if(!r||!r.res) return;
-  if(b.dataset.rmx!==undefined){r.extra.splice(+b.dataset.rmx,1);await recalc(r);return}
+  if(b.dataset.rmx!==undefined){const [e]=r.extra.splice(+b.dataset.rmx,1);await recalc(r);logLaad('verwijderd',r,e&&e.ch);return}
   const dir=b.dataset.fix||b.dataset.save||b.dataset.reset;if(!dir) return;
   const key=r.res.eng+':'+(dir==='heen'?'heen:'+r.res.pc4First:'terug:'+r.res.pc4Last);
   if(b.dataset.fix){$(`fix-${dir}-${b.dataset.i}`).classList.toggle('hidden');return}
-  if(b.dataset.reset){corrSet(key,0);render();return}
+  if(b.dataset.reset){corrSet(key,0);render();post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(dir==='heen'?r.res.outD:r.res.hubD),echt:'herstel'});return}
   const val=parseFloat(String(document.querySelector(`[data-fixin="${dir}"][data-i="${b.dataset.i}"]`).value).replace(',','.'));
   if(!(val>0)){status('Vul de echte km in, bijv. 57,9.');return}
   const raw=dir==='heen'?r.res.outD:r.res.hubD;
   corrSet(key,val*1000-raw);render();
+  post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(raw),echt:Math.round(val*10)/10});
   status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
 });
 // Sleutel via link: ...#tomtom=SLEUTEL  -> eenmalig opslaan in deze browser en uit de adresbalk halen
@@ -645,7 +670,7 @@ let keyEdit=false;
 // ---- handleiding ----
 const help=$('help');
 const openHelp=()=>{try{help.showModal()}catch{help.setAttribute('open','')}};
-$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding')});
+$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding');logFunctie('handleiding')});
 $('helpClose').addEventListener('click',()=>help.close());
 help.addEventListener('close',()=>{if(location.hash==='#handleiding') history.replaceState(null,'',location.pathname+location.search)});
 help.addEventListener('click',e=>{if(e.target===help) help.close()});
@@ -653,7 +678,7 @@ help.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.pre
 if(location.hash==='#handleiding') openHelp();
 const keyhelp=$('keyhelp');
 const openKeyHelp=()=>{if(help.open)help.close();try{keyhelp.showModal()}catch{keyhelp.setAttribute('open','')}history.replaceState(null,'','#sleutel')};
-$('keyHelpBtn').addEventListener('click',openKeyHelp);
+$('keyHelpBtn').addEventListener('click',()=>{openKeyHelp();logFunctie('sleutel-handleiding')});
 document.querySelectorAll('.openKeyHelp').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();openKeyHelp()}));
 $('keyhelpClose').addEventListener('click',()=>keyhelp.close());
 keyhelp.addEventListener('close',()=>{if(location.hash==='#sleutel') history.replaceState(null,'',location.pathname+location.search)});
@@ -929,8 +954,16 @@ function bindPopup(el,ch){
     const r=routes[+(pr?.value||0)];if(!r) return;
     r.extra=r.extra||[];r.extra.push({after:+pp.value,ch});
     map.closePopup();status(`${ch.name} toegevoegd aan route ${r.nr}; opnieuw berekenen…`);
-    await recalc(r);
+    await recalc(r);logLaad('toegevoegd',r,ch);
   };
+}
+function logLaad(actie,r,ch){
+  if(!ch||!user) return;
+  const x=r.res;
+  post({soort:'laadstop',actie,route:r.nr,datum:r.datum||'',
+    netwerk:ch.net==='electra'?'Electra':ch.net==='osm'?(ch.op||'overig'):'Fastned',naam:ch.name,
+    plek:ch.net==='osm'?(ch.loc==='snelweg'?'aan de snelweg':'niet aan de snelweg'):'',kw:ch.kwMax||ch.kw||'',
+    omweg:x&&x.baseD!=null?r1(x.total-x.baseD):'',routeKm:x?r1(view(x).total):''});
 }
 async function recalc(r){
   try{r.err=null;r.res=await calc(r)}catch(e){r.err=e.message}
@@ -941,7 +974,8 @@ if(window.L){
   map=L.map('map',{scrollWheelZoom:true}).setView([52.25,5.6],7);
   cvR=L.canvas({padding:.5});
   LOC.forEach(x=>{spLayer[x.k]=L.layerGroup().addTo(map)});
-  $('minKw').addEventListener('change',()=>{minKw=+$('minKw').value;drawOsm()});
+  $('minKw').addEventListener('change',()=>{minKw=+$('minKw').value;drawOsm();logFunctie('filter laadsnelheid '+(minKw?minKw+' kW+':'alle'))});
+  map.on('popupopen',ev=>{const t=ev.popup.getElement()?.querySelector('.ppop b')?.textContent||'';logFunctie('laadpaal bekeken'+(/Electra/.test(t)?' (Electra)':/Fastned/.test(t)?' (Fastned)':''))});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   drawChargers();
   $('mapInfo').textContent=`Alle ${FN_TOTAL} officiële Fastned-locaties (geel) en ${EL_KNOWN.length} Electra-locaties (blauw) in Nederland op de kaart; nieuwe Fastned-stations worden opgezocht…`;
