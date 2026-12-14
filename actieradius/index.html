@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#046A38">
+<title>Actieradius e-bussen</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23046A38%22/%3E%3Cpath d=%22M36 8 18 36h12l-4 20 20-30H34z%22 fill=%22%2391C11E%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ef,#0d1510);--card:light-dark(#fff,#15221a);--ink:light-dark(#13221a,#e8f0e3);--mut:light-dark(#5a6a5f,#9db0a2);--line:light-dark(#dbe4d3,#28392d);--brand:#046A38;--lime:#91C11E;--soft:light-dark(#e6f1d6,#1c3122);--warn:light-dark(#a8420c,#ff9d66);--ok:light-dark(#046A38,#7fd14a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}h2{font-size:26px;font-weight:900}h3{font-size:19px;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.narrow{max-width:560px}
+button{font:inherit;font-weight:800;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:18px;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+label{display:block;font-size:15px;font-weight:800;margin-bottom:16px}label>input,label>select,label>textarea{margin-top:6px}
+.note{color:var(--mut);font-size:15px;margin:4px 0 0;font-weight:400}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:800}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff;padding:20px 0}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(24px,5vw,38px);font-weight:900}.top a{color:#dcefd0;font-weight:800;text-decoration:none}
+#err{background:light-dark(#fdeee6,#3a1d10);color:var(--warn);padding:12px 16px;border-radius:12px;margin:14px 0 0;font-weight:700}
+main{padding:20px 0 60px}
+</style>
+<header class="top"><div class="wrap"><h1 id="ttl">Actieradius e-bussen</h1><a href="#" id="homelink" hidden>Terug</a></div></header>
+<div class="wrap"><div id="err" hidden></div></div>
+
+<main class="wrap">
+
+<!-- ================= CHAUFFEUR ================= -->
+<style>
+.big2{display:grid;gap:14px;margin:6px 0 24px}
+.bigbtn{min-height:120px;border-radius:20px;font-size:26px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;color:#fff}
+.bigbtn small{font-size:15px;font-weight:700;opacity:.85}
+.b-out{background:var(--brand)}.b-in{background:light-dark(#5b8d12,#5b8d12)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.seg input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--lime);outline-offset:2px}
+.seg label{margin:0;position:relative}
+.found{background:var(--soft);border-radius:14px;padding:12px 14px;margin:-4px 0 16px;font-size:16px}
+.msg{min-height:1.4em;font-weight:800;margin:0 0 10px}.msg.bad{color:var(--warn)}
+.done{text-align:center;padding:30px 18px}.done b{display:block;font-size:30px;font-weight:900;color:var(--ok);margin-bottom:6px}
+.openl{list-style:none;padding:0;margin:8px 0 0}.openl li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+</style>
+
+<section id="v-home" class="narrow" hidden>
+ <div class="big2">
+  <button class="bigbtn b-out" type="button" data-go="vertrek">Vertrek<small>voor je de bus in gaat</small></button>
+  <button class="bigbtn b-in" type="button" data-go="terug">Terugkomst<small>als je de bus terugbrengt</small></button>
+ </div>
+ <div class="card"><h3>Nu onderweg</h3><ul class="openl" id="openlist"><li class="note">Laden…</li></ul></div>
+</section>
+
+<section id="v-vertrek" class="narrow" hidden>
+ <form class="card" id="f-out" autocomplete="off" novalidate>
+  <h2 style="margin-bottom:16px">Vertrek registreren</h2>
+  <label>Kenteken<select name="kenteken" id="out-k"></select></label>
+  <label>Je naam<input name="chauffeur" id="out-n" autocomplete="name"><span class="note">Wordt op deze telefoon onthouden.</span></label>
+  <div style="font-size:15px;font-weight:800;margin-bottom:16px">Shift<div class="seg"><label><input type="radio" name="shift" value="Ochtend"><span>Ochtend</span></label><label><input type="radio" name="shift" value="Middag"><span>Middag</span></label></div></div>
+  <label>Kilometerstand nu<input name="km" inputmode="numeric" placeholder="bijv. 48213"></label>
+  <label>Laadstand nu (%)<input name="soc" inputmode="numeric" placeholder="bijv. 96"></label>
+  <p class="msg" id="out-msg"></p>
+  <button class="pri" type="submit" style="width:100%;min-height:58px;font-size:20px">Vertrek opslaan</button>
+ </form>
+</section>
+
+<section id="v-terug" class="narrow" hidden>
+ <form class="card" id="f-in" autocomplete="off" novalidate>
+  <h2 style="margin-bottom:16px">Terugkomst registreren</h2>
+  <label>Kenteken<select name="kenteken" id="in-k"></select></label>
+  <div class="found" id="in-found">Kies het kenteken.</div>
+  <fieldset id="in-fallback" hidden style="border:2px dashed var(--line);border-radius:14px;padding:14px 14px 0;margin:0 0 16px">
+   <legend style="font-weight:800;padding:0 6px">Vertrek niet geregistreerd</legend>
+   <p class="note" style="margin:0 0 12px">Weet je het nog? Vul dan in hoe je vertrok.</p>
+   <label>Je naam<input name="chauffeur" id="in-n" autocomplete="name"></label>
+   <div style="font-size:15px;font-weight:800;margin-bottom:16px">Shift<div class="seg"><label><input type="radio" name="shift" value="Ochtend"><span>Ochtend</span></label><label><input type="radio" name="shift" value="Middag"><span>Middag</span></label></div></div>
+   <label>Kilometerstand bij vertrek<input name="kmv" inputmode="numeric"></label>
+   <label>Laadstand bij vertrek (%)<input name="socv" inputmode="numeric"></label>
+  </fieldset>
+  <label>Kilometerstand nu<input name="km" inputmode="numeric"></label>
+  <label>Laadstand nu (%)<input name="soc" inputmode="numeric"></label>
+  <div style="font-size:15px;font-weight:800;margin-bottom:16px">Veel snelweg gereden?<div class="seg"><label><input type="radio" name="snelweg" value="ja"><span>Ja</span></label><label><input type="radio" name="snelweg" value="nee"><span>Nee</span></label></div></div>
+  <div style="font-size:15px;font-weight:800;margin-bottom:16px">Kachel aan gehad?<div class="seg"><label><input type="radio" name="kachel" value="ja"><span>Ja</span></label><label><input type="radio" name="kachel" value="nee"><span>Nee</span></label></div></div>
+  <label>Opmerking (optioneel)<input name="opm" placeholder="bijv. omleiding, veel stops, zware lading"></label>
+  <p class="msg" id="in-msg"></p>
+  <button class="pri" type="submit" style="width:100%;min-height:58px;font-size:20px">Terugkomst opslaan</button>
+ </form>
+</section>
+
+<section id="v-klaar" class="narrow" hidden><div class="card done"><b id="done-t">Opgeslagen</b><p id="done-s" style="margin:0 0 20px"></p><button class="pri" type="button" data-go="">Klaar</button></div></section>
+
+<!-- ================= BEHEER ================= -->
+<style>
+.pin{max-width:360px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:20px;border-bottom:2px solid var(--line)}
+.tabs button{flex:none;border:0;border-radius:12px 12px 0 0;background:transparent;min-height:46px}.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px}.ctrl label{margin:0;width:auto}.ctrl select,.ctrl input{min-height:46px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:34px;font-weight:900;line-height:1.1}.kpi span{color:var(--mut);font-size:14px}
+.buses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.bus{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.bus header{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.plate{background:#f5c400;color:#111;border-radius:6px;padding:2px 10px;font-weight:900;letter-spacing:.04em;font-size:16px;border-left:12px solid #1f3e9b;white-space:nowrap}
+.bigv{margin:14px 0 8px}.bigv strong{font-size:46px;font-weight:900;line-height:1;color:var(--ok)}.bigv span{display:block;color:var(--mut);font-size:14px}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--soft);margin:6px 0 12px;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.c-avg{background:#b9dd7c}.c-bad{background:var(--lime)}.c-plan{background:var(--brand)}
+dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-between;gap:10px;font-size:15px}dt{color:var(--mut)}dd{margin:0;font-weight:800;text-align:end}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.hint{margin:10px 0 0;font-size:14px;color:var(--warn)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px}
+.how{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.how div{border-top:4px solid var(--lime);padding-top:10px}.how p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.up{color:var(--ok);font-weight:800}.down{color:var(--warn);font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{min-height:40px;padding:0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 14px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:20px;background:var(--soft)}.tag.open{background:light-dark(#fff1c2,#4a3b08)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:5}
+#toast button{background:transparent;color:inherit;border-color:currentColor;min-height:38px}
+.poster{background:#fff;color:#13221a;border-radius:18px;padding:34px;text-align:center;max-width:560px;border:1px solid var(--line)}
+.poster h2{font-size:38px;color:#046A38}.poster svg{width:100%;max-width:340px;height:auto;margin:20px auto;display:block}
+@media print{body{background:#fff}.top,#err,.tabs,.noprint,#toast{display:none!important}main{padding:0}.poster{border:0;margin:40px auto}}
+</style>
+
+<section id="v-pin" class="pin" hidden>
+ <form class="card" id="f-pin"><h2 style="margin-bottom:14px">Beheer</h2><label>Pincode<input type="password" inputmode="numeric" id="pin" autocomplete="off"></label><p class="msg bad" id="pin-msg"></p><button class="pri" type="submit" style="width:100%">Openen</button></form>
+</section>
+
+<section id="v-beheer" hidden>
+ <div class="tabs" role="tablist" id="tabs">
+  <button type="button" role="tab" data-t="ov">Overzicht</button><button type="button" role="tab" data-t="sh">Shifts</button><button type="button" role="tab" data-t="bu">Bussen</button><button type="button" role="tab" data-t="im">Samsara-import</button><button type="button" role="tab" data-t="qr">QR-poster</button>
+ </div>
+
+ <div id="t-ov">
+  <div class="ctrl">
+   <label>Periode<select id="per"><option value="28">Laatste 4 weken</option><option value="91">Laatste 3 maanden</option><option value="365">Laatste jaar</option><option value="0">Alles</option></select></label>
+   <label>Buffer: <span id="bufv">15</span>%<input id="buf" type="range" min="0" max="30" step="5" value="15" style="padding:0"></label>
+   <button type="button" id="copyov">Kopieer als CSV</button><button type="button" id="reload">Vernieuwen</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <h2 style="margin-bottom:12px">Per bus</h2>
+  <div class="buses" id="cards"></div>
+  <div id="drv" style="margin-top:34px"></div>
+  <div class="how">
+   <div><h3><span class="dot" style="background:#b9dd7c"></span>Gemiddeld</h3><p>Totaal gereden km gedeeld door het totaal verbruikte deel van de accu, over alle afgeronde shifts.</p></div>
+   <div><h3><span class="dot" style="background:var(--lime)"></span>Slechte dag</h3><p>De actieradius die 90% van de shifts haalt. Vanaf 5 bruikbare shifts.</p></div>
+   <div><h3><span class="dot" style="background:var(--brand)"></span>Veilige planning</h3><p>Slechte dag min de buffer. Hierop plan je routes.</p></div>
+   <div><h3>Per chauffeur</h3><p>Elke shift vergeleken met het gemiddelde van díe bus, zodat de bus zelf niet meetelt.</p></div>
+  </div>
+ </div>
+
+ <div id="t-sh" hidden>
+  <div class="ctrl"><label>Kenteken<select id="sf"><option value="">Alle bussen</option></select></label><label>Status<select id="ss"><option value="">Alles</option><option value="open">Alleen open</option><option value="af">Alleen afgerond</option></select></label><button type="button" id="copysh">Kopieer als CSV</button></div>
+  <div id="shtab"></div>
+ </div>
+
+ <div id="t-bu" hidden>
+  <form class="card" id="f-bus" autocomplete="off" style="max-width:760px;margin-bottom:22px">
+   <h2 style="margin-bottom:6px">Bus toevoegen of wijzigen</h2>
+   <p class="note" style="margin:0 0 14px">Alleen bussen in deze lijst verschijnen bij de chauffeurs. Vul de bruikbare accucapaciteit in; die is nodig om Samsara-kWh om te rekenen.</p>
+   <div class="g">
+    <label>Kenteken<input name="kenteken" required></label>
+    <label>Bruikbare accu (kWh)<input name="cap" inputmode="decimal"></label>
+    <label>Merk / type (optioneel)<input name="type"></label>
+   </div>
+   <div class="row"><button class="pri" type="submit">Opslaan</button><span id="bmsg" class="msg"></span></div>
+  </form>
+  <div id="butab"></div>
+ </div>
+
+ <div id="t-im" hidden>
+  <div class="card" style="max-width:900px">
+   <h2 style="margin-bottom:6px">Samsara-export plakken</h2>
+   <p class="note" style="margin:0 0 14px">Samsara → Fuel &amp; Energy → tabblad Electric → exporteer. Kopieer de tabel met kopregel en plak hem hier. Gebruikt de kolommen voertuig, afstand en energie (kWh). Elke regel wordt een aparte meting naast de chauffeursregistraties.</p>
+   <label>Geplakte tabel<textarea id="itext" rows="7"></textarea></label>
+   <div class="g"><label>Datum van deze export<input id="idate" type="date"></label><label>Afstand in<select id="iunit"><option value="1">kilometers</option><option value="1.609344">mijlen</option></select></label></div>
+   <div id="iprev"></div>
+   <div class="row" style="margin-top:12px"><button class="pri" id="ido" type="button" disabled>Importeren</button><span id="imsg" class="msg"></span></div>
+  </div>
+ </div>
+
+ <div id="t-qr" hidden>
+  <div class="poster" id="poster"><h2>Rij je een e-bus?</h2><p style="font-size:20px;margin:10px 0 0">Scan bij <b>vertrek</b> en bij <b>terugkomst</b>.<br>Kilometerstand + laadstand, klaar in 20 seconden.</p><div id="qr"></div><p style="font-size:14px;word-break:break-all" id="qrurl"></p></div>
+  <div class="row noprint" style="margin-top:14px"><button class="pri" type="button" id="print">Afdrukken</button></div>
+ </div>
+</section>
+
+</main>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" type="button">Ongedaan maken</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ---------- instellingen ---------- */
+const SB='https://ctbpkaalmvrkwggkgvwz.supabase.co/rest/v1/';
+const KEY='sb_publishable_AxnIfT3l6DG1Pdvl2x-hLA_vBKMb1xe';
+const PIN_HASH='0a4e3e70597a358b9447fa8a647aadf5b76dde95c8e4ab02e5f8cee6caa1cd28'; // SHA-256 van de beheer-pincode
+const T_SH='actieradius_shifts',T_BU='actieradius_bussen';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const nice=k=>String(k||'').toUpperCase().trim().replace(/\s+/g,'-');
+const num=v=>{if(v==null)return NaN;let s=String(v).trim().replace(/\s/g,'');if(!s)return NaN;if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else s=s.replace(',','.');s=s.replace(/[^0-9.\-]/g,'');return s?parseFloat(s):NaN};
+const fin=v=>v!=null&&isFinite(v);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const hm=iso=>{if(!iso)return '';const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmt=(n,d=0)=>fin(n)?n.toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
+const autoShift=()=>new Date().getHours()<12?'Ochtend':'Middag';
+const isWinter=d=>[11,12,1,2,3].includes(+String(d).slice(5,7));
+const pct=(a,p)=>{const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- database ---------- */
+async function api(path,{method='GET',body,prefer}={}){
+ const h={apikey:KEY,Authorization:'Bearer '+KEY};if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
+ let r;try{r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Geen verbinding. Controleer je internet en probeer opnieuw.')}
+ if(!r.ok){let t='';try{const j=await r.json();t=j.message||j.hint||''}catch(e){}
+  if(/does not exist|Could not find the table/i.test(t))t='De database is nog niet ingericht (setup.sql nog niet uitgevoerd).';
+  throw new Error(t||('Fout '+r.status))}
+ if(r.status===204)return null;const tx=await r.text();return tx?JSON.parse(tx):null}
+const showErr=t=>{const e=$('#err');e.textContent=t||'';e.hidden=!t};
+
+let bussen=[],shifts=[];
+async function loadBussen(){bussen=(await api(T_BU+'?select=*&order=kenteken'))||[];bussen.forEach(b=>{b.key=keyOf(b.kenteken);b.cap_kwh=fin(+b.cap_kwh)&&b.cap_kwh!==null?+b.cap_kwh:null})}
+async function loadShifts(){const out=[];for(let o=0;;o+=1000){const p=(await api(`${T_SH}?select=*&order=datum.desc,vertrek_at.desc&limit=1000&offset=${o}`))||[];out.push(...p);if(p.length<1000)break}
+ shifts=out.map(s=>({...s,key:keyOf(s.kenteken),km_vertrek:nz(s.km_vertrek),km_terug:nz(s.km_terug),soc_vertrek:nz(s.soc_vertrek),soc_terug:nz(s.soc_terug),km:nz(s.km),kwh:nz(s.kwh)}))}
+const nz=v=>v==null||v===''?null:+v;
+
+/* ---------- routing ---------- */
+const views=['home','vertrek','terug','klaar','pin','beheer'];
+function show(v){for(const x of views)$('#v-'+x).hidden=x!==v;$('#homelink').hidden=v==='home'||v==='beheer'||v==='pin';scrollTo(0,0)}
+let unlocked=false;try{unlocked=sessionStorage.getItem('ar-ok')==='1'}catch(e){}
+async function route(){showErr('');const h=location.hash.slice(1);
+ if(h==='beheer'){$('#ttl').textContent='Actieradius e-bussen · beheer';if(!unlocked){show('pin');$('#pin').focus();return}show('beheer');openBeheer();return}
+ $('#ttl').textContent='Actieradius e-bussen';
+ if(h==='vertrek'){show('vertrek');prepOut();return}
+ if(h==='terug'){show('terug');prepIn();return}
+ show('home');homeList()}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(location.hash.slice(1)===g.dataset.go)route();else location.hash=g.dataset.go}});
+const done=()=>{history.replaceState(null,'',location.pathname);show('klaar')};
+$('#homelink').addEventListener('click',e=>{e.preventDefault();location.hash=''});
+
+/* ---------- chauffeur: start ---------- */
+async function homeList(){const ul=$('#openlist');
+ try{const open=(await api(`${T_SH}?select=kenteken,chauffeur,shift,vertrek_at&terug_at=is.null&bron=eq.chauffeur&datum=gte.${daysAgo(1)}&order=vertrek_at.desc`))||[];
+  ul.innerHTML=open.length?open.map(s=>`<li><span class="plate">${esc(s.kenteken)}</span> ${esc(s.chauffeur)} · ${esc(s.shift)} · vertrokken ${hm(s.vertrek_at)}</li>`).join(''):'<li class="note">Geen bussen onderweg.</li>'}
+ catch(x){ul.innerHTML=`<li class="note">${esc(x.message)}</li>`}}
+
+function fillPlates(sel){const cur=sel.value;const act=bussen.filter(b=>b.actief!==false);
+ sel.innerHTML='<option value="">Kies het kenteken</option>'+act.map(b=>`<option value="${esc(b.kenteken)}">${esc(b.kenteken)}${b.type?' · '+esc(b.type):''}</option>`).join('');sel.value=cur}
+const setRadio=(form,name,v)=>{for(const r of form.querySelectorAll(`input[name=${name}]`))r.checked=r.value===v};
+const radio=(form,name)=>form.querySelector(`input[name=${name}]:checked`)?.value||'';
+function msg(el,t,bad){el.textContent=t;el.classList.toggle('bad',!!bad)}
+
+/* ---------- chauffeur: vertrek ---------- */
+const fo=$('#f-out');
+async function prepOut(){fo.reset();msg($('#out-msg'),'');fo.chauffeur.value=ls.get('ar-naam','');setRadio(fo,'shift',autoShift());
+ try{await loadBussen();fillPlates($('#out-k'));if(!bussen.length)msg($('#out-msg'),'Er zijn nog geen bussen ingesteld. Vraag je teamleider.',true)}catch(x){showErr(x.message)}}
+fo.addEventListener('submit',async e=>{e.preventDefault();const m=$('#out-msg');
+ const k=fo.kenteken.value,n=fo.chauffeur.value.trim(),sh=radio(fo,'shift'),km=num(fo.km.value),soc=num(fo.soc.value);
+ if(!k)return msg(m,'Kies het kenteken.',true);if(!n)return msg(m,'Vul je naam in.',true);if(!sh)return msg(m,'Kies ochtend of middag.',true);
+ if(!(km>0))return msg(m,'Vul de kilometerstand in.',true);if(!(soc>=0&&soc<=100))return msg(m,'Laadstand moet tussen 0 en 100 liggen.',true);
+ const btn=fo.querySelector('[type=submit]');btn.disabled=true;msg(m,'Opslaan…');
+ try{const open=(await api(`${T_SH}?select=id,chauffeur,shift,datum&kenteken=eq.${encodeURIComponent(k)}&terug_at=is.null&bron=eq.chauffeur&datum=gte.${daysAgo(1)}&limit=1`))||[];
+  if(open.length&&!fo.dataset.force){fo.dataset.force='1';btn.disabled=false;return msg(m,`Let op: ${k} staat nog open (${open[0].chauffeur}, ${open[0].shift}). Druk nogmaals op opslaan als dit toch klopt.`,true)}
+  await api(T_SH,{method:'POST',body:{kenteken:k,datum:today(),shift:sh,chauffeur:n,vertrek_at:new Date().toISOString(),km_vertrek:km,soc_vertrek:soc,bron:'chauffeur'},prefer:'return=minimal'});
+  ls.set('ar-naam',n);delete fo.dataset.force;
+  $('#done-t').textContent='Goede rit!';$('#done-s').textContent=`Vertrek ${k} opgeslagen: ${fmt(km)} km, ${fmt(soc)}%.`;done()}
+ catch(x){msg(m,x.message,true)}btn.disabled=false});
+fo.kenteken.addEventListener('change',()=>{delete fo.dataset.force});
+
+/* ---------- chauffeur: terugkomst ---------- */
+const fi=$('#f-in');let match=null;
+async function prepIn(){fi.reset();match=null;msg($('#in-msg'),'');$('#in-found').textContent='Kies het kenteken.';$('#in-fallback').hidden=true;
+ try{await loadBussen();fillPlates($('#in-k'))}catch(x){showErr(x.message)}}
+fi.kenteken.addEventListener('change',async()=>{const k=fi.kenteken.value,f=$('#in-found');match=null;$('#in-fallback').hidden=true;if(!k){f.textContent='Kies het kenteken.';return}
+ f.textContent='Vertrek zoeken…';
+ try{const r=(await api(`${T_SH}?select=*&kenteken=eq.${encodeURIComponent(k)}&terug_at=is.null&bron=eq.chauffeur&datum=gte.${daysAgo(1)}&order=vertrek_at.desc&limit=1`))||[];
+  if(r.length){match=r[0];f.innerHTML=`Vertrokken om <b>${hm(match.vertrek_at)}</b> door <b>${esc(match.chauffeur)}</b> (${esc(match.shift)})<br>Kilometerstand ${fmt(+match.km_vertrek)} · laadstand ${fmt(+match.soc_vertrek)}%`}
+  else{f.textContent='Geen vertrek gevonden voor deze bus.';$('#in-fallback').hidden=false;fi.chauffeur.value=ls.get('ar-naam','');setRadio(fi,'shift',autoShift())}}
+ catch(x){f.textContent=x.message}});
+fi.addEventListener('submit',async e=>{e.preventDefault();const m=$('#in-msg');const k=fi.kenteken.value;
+ if(!k)return msg(m,'Kies het kenteken.',true);
+ const km=num(fi.km.value),soc=num(fi.soc.value),sw=radio(fi,'snelweg'),ka=radio(fi,'kachel');
+ let kmv,socv;
+ if(match){kmv=+match.km_vertrek;socv=+match.soc_vertrek}
+ else{kmv=num(fi.kmv.value);socv=num(fi.socv.value);if(!fi.chauffeur.value.trim())return msg(m,'Vul je naam in.',true);if(!radio(fi,'shift'))return msg(m,'Kies ochtend of middag.',true);if(!(kmv>0))return msg(m,'Vul de kilometerstand bij vertrek in.',true);if(!(socv>=0&&socv<=100))return msg(m,'Vul de laadstand bij vertrek in (0–100).',true)}
+ if(!(km>0))return msg(m,'Vul de kilometerstand in.',true);
+ if(km<=kmv)return msg(m,`De kilometerstand moet hoger zijn dan bij vertrek (${fmt(kmv)}).`,true);
+ if(km-kmv>600)return msg(m,`Dat is ${fmt(km-kmv)} km in één shift. Controleer de kilometerstand.`,true);
+ if(!(soc>=0&&soc<=100))return msg(m,'Laadstand moet tussen 0 en 100 liggen.',true);
+ if(soc>socv)return msg(m,`De laadstand is hoger dan bij vertrek (${fmt(socv)}%). Is de bus onderweg geladen? Zet dat in de opmerking en vul de laadstand van vóór het laden in.`,true);
+ if(!sw||!ka)return msg(m,'Beantwoord de vragen over snelweg en kachel.',true);
+ const data={terug_at:new Date().toISOString(),km_terug:km,soc_terug:soc,snelweg:sw==='ja',kachel:ka==='ja',opmerking:fi.opm.value.trim()||null};
+ const btn=fi.querySelector('[type=submit]');btn.disabled=true;msg(m,'Opslaan…');
+ try{if(match)await api(`${T_SH}?id=eq.${match.id}`,{method:'PATCH',body:data,prefer:'return=minimal'});
+  else{const n=fi.chauffeur.value.trim();ls.set('ar-naam',n);await api(T_SH,{method:'POST',body:{kenteken:k,datum:today(),shift:radio(fi,'shift'),chauffeur:n,km_vertrek:kmv,soc_vertrek:socv,bron:'chauffeur',...data},prefer:'return=minimal'})}
+  $('#done-t').textContent='Bedankt!';$('#done-s').textContent=`${k}: ${fmt(km-kmv)} km gereden, ${fmt(socv-soc)}% accu gebruikt.`;done()}
+ catch(x){msg(m,x.message,true)}btn.disabled=false});
+
+/* ---------- beheer: pin ---------- */
+$('#f-pin').addEventListener('submit',async e=>{e.preventDefault();const v=$('#pin').value;
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(h===PIN_HASH){unlocked=true;try{sessionStorage.setItem('ar-ok','1')}catch(x){}$('#pin').value='';route()}else{$('#pin-msg').textContent='Onjuiste pincode.';$('#pin').select()}});
+
+/* ---------- beheer: berekening ---------- */
+const st=Object.assign({per:28,buf:15,tab:'ov'},ls.get('ar-set',{}));const keep=()=>ls.set('ar-set',st);
+const busOf=k=>bussen.find(b=>b.key===k);const capOf=k=>busOf(k)?.cap_kwh||null;
+function calc(s){let km=null,frac=null,kwh=null;const cap=capOf(s.key);
+ if(fin(s.km)&&s.km>0)km=s.km;else if(fin(s.km_terug)&&fin(s.km_vertrek)&&s.km_terug>s.km_vertrek)km=s.km_terug-s.km_vertrek;
+ if(fin(s.soc_vertrek)&&fin(s.soc_terug)&&s.soc_vertrek>s.soc_terug){frac=(s.soc_vertrek-s.soc_terug)/100;if(cap)kwh=frac*cap}
+ else if(s.kwh>0){kwh=s.kwh;if(cap)frac=s.kwh/cap}
+ const range=frac&&km?km/frac:null;
+ return {km,frac,kwh,range,ok:!!range&&frac>=0.05&&km>=5,done:!!(s.terug_at||s.bron!=='chauffeur')}}
+function agg(list){let km=0,fr=0,kmK=0,kwh=0,tot=0;const rs=[],ch=new Set();
+ for(const s of list){const c=s._c;if(!c.done)continue;tot+=c.km||0;if(c.frac&&c.km){km+=c.km;fr+=c.frac}if(c.kwh&&c.km){kmK+=c.km;kwh+=c.kwh}if(c.ok)rs.push(c.range);if(s.chauffeur)ch.add(s.chauffeur.trim().toLowerCase())}
+ rs.sort((a,b)=>a-b);return {n:list.filter(s=>s._c.done).length,km:tot,avg:fr?km/fr:null,bad:rs.length>=5?pct(rs,.1):null,nOk:rs.length,verbr:kmK?kwh/kmK:null,ch:ch.size}}
+function overview(){const cut=+st.per?daysAgo(+st.per):'';const buf=st.buf/100;
+ const list=shifts.filter(s=>!cut||s.datum>=cut).map(s=>(s._c=calc(s),s));
+ const keys=[...new Set([...bussen.map(b=>b.key),...list.map(s=>s.key)])];
+ const rows=keys.map(k=>{const l=list.filter(s=>s.key===k),b=busOf(k),a=agg(l);const sub=f=>agg(l.filter(f));
+  return {k,name:b?b.kenteken:(l[0]?.kenteken||k),cap:b?.cap_kwh,type:b?.type,a,w:sub(s=>isWinter(s.datum)),z:sub(s=>!isWinter(s.datum)),ka:sub(s=>s.kachel===true),nk:sub(s=>s.kachel===false),sw:sub(s=>s.snelweg===true),ns:sub(s=>s.snelweg===false),plan:a.bad!=null?a.bad*(1-buf):null}});
+ rows.sort((x,y)=>(x.plan??x.a.avg??1e9)-(y.plan??y.a.avg??1e9)||x.name.localeCompare(y.name));
+ return {list,rows,all:agg(list)}}
+
+/* ---------- beheer: weergave ---------- */
+async function openBeheer(){setTab(st.tab);try{await Promise.all([loadBussen(),loadShifts()]);renderB()}catch(x){showErr(x.message)}}
+function setTab(t){st.tab=t;keep();for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const x of ['ov','sh','bu','im','qr'])$('#t-'+x).hidden=x!==t;if(t==='qr')drawQR()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
+function renderB(){renderOv();renderSh();renderBu();
+ const sf=$('#sf'),cur=sf.value;sf.innerHTML='<option value="">Alle bussen</option>'+[...new Map([...bussen.map(b=>[b.key,b.kenteken]),...shifts.map(s=>[s.key,s.kenteken])]).entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');sf.value=cur}
+const pair=(a,b,la,lb)=>a.avg&&b.avg?`<div><dt>${la} / ${lb}</dt><dd>${fmt(a.avg)} / ${fmt(b.avg)} km</dd></div>`:'';
+function renderOv(){const {list,rows,all}=overview();const low=rows.find(r=>r.plan!=null);const open=shifts.filter(s=>s.bron==='chauffeur'&&!s.terug_at).length;
+ $('#kpis').innerHTML=[[fmt(all.avg),'km gemiddelde actieradius vloot'],[low?fmt(low.plan):'–',low?'km laagste planning ('+esc(low.name)+')':'km laagste planning'],[fmt(all.n),'afgeronde shifts in deze periode'],[fmt(open),'shifts nog open']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ if(!rows.length){$('#cards').innerHTML='<div class="empty"><h3 style="margin-bottom:6px">Nog geen gegevens</h3><p style="margin:0">Zet eerst de bussen erin (tabblad Bussen). Hang daarna de QR-poster op, dan kunnen chauffeurs vertrek en terugkomst registreren.</p></div>';$('#drv').innerHTML='';return}
+ const max=Math.max(...rows.map(r=>r.a.avg||0),1);const w=v=>`style="width:${Math.min(100,v/max*100).toFixed(1)}%"`;
+ $('#cards').innerHTML=rows.map(r=>{const a=r.a;let hint='';
+  if(!a.n)hint='Nog geen afgeronde shifts in deze periode.';else if(a.nOk<10)hint=`Pas ${a.nOk} bruikbare shifts: vanaf 10–15 is het cijfer betrouwbaar.`;
+  return `<article class="bus"><header><span class="plate">${esc(r.name)}</span><span>${r.type?esc(r.type)+' · ':''}${r.cap?fmt(r.cap)+' kWh':'accu onbekend'}</span></header>
+  <div class="bigv"><strong>${r.plan!=null?fmt(r.plan):'–'}</strong><span>km veilige planning</span></div>
+  <div class="bar" aria-hidden="true">${a.avg?`<i class="c-avg" ${w(a.avg)}></i>`:''}${a.bad?`<i class="c-bad" ${w(a.bad)}></i>`:''}${r.plan?`<i class="c-plan" ${w(r.plan)}></i>`:''}</div>
+  <dl><div><dt><span class="dot" style="background:#b9dd7c"></span>Gemiddeld</dt><dd>${fmt(a.avg)} km</dd></div>
+  <div><dt><span class="dot" style="background:var(--lime)"></span>Slechte dag</dt><dd>${fmt(a.bad)} km</dd></div>
+  <div><dt>Verbruik</dt><dd>${a.verbr?fmt(a.verbr,2)+' kWh/km':'–'}</dd></div>
+  <div><dt>Shifts · km · chauffeurs</dt><dd>${a.n} · ${fmt(a.km)} · ${a.ch}</dd></div>
+  ${pair(r.ka,r.nk,'Kachel aan','uit')}${pair(r.sw,r.ns,'Veel snelweg','weinig')}${pair(r.w,r.z,'Winter','zomer')}</dl>
+  ${hint?`<p class="hint">${hint}</p>`:''}</article>`}).join('');
+ const busAvg={};rows.forEach(r=>{if(r.a.avg)busAvg[r.k]=r.a.avg});const dm={};
+ for(const s of list){const c=s._c;if(!s.chauffeur||!c.ok||!busAvg[s.key])continue;const k=s.chauffeur.trim().toLowerCase();const d=dm[k]||(dm[k]={name:s.chauffeur.trim(),n:0,km:0,w:0,bus:new Set()});d.n++;d.km+=c.km;d.w+=c.km*(c.range/busAvg[s.key]);d.bus.add(s.key)}
+ const drv=Object.values(dm).map(d=>({...d,idx:d.w/d.km-1})).sort((a,b)=>b.idx-a.idx);
+ $('#drv').innerHTML=drv.length?`<h2 style="margin-bottom:6px">Per chauffeur</h2><p class="note" style="margin:0 0 10px">Actieradius ten opzichte van het gemiddelde van de bus die gereden is. Pas na 5+ shifts per chauffeur zeggen verschillen iets.</p><table class="stack"><thead><tr><th>Chauffeur</th><th>Shifts</th><th>Km</th><th>Bussen</th><th>T.o.v. busgemiddelde</th></tr></thead><tbody>${drv.map(d=>`<tr><td>${esc(d.name)}</td><td>${d.n}</td><td>${fmt(d.km)}</td><td>${d.bus.size}</td><td class="${d.idx>=0?'up':'down'}">${d.idx>=0?'+':'−'}${fmt(Math.abs(d.idx*100))}%</td></tr>`).join('')}</tbody></table>`:''}
+$('#per').value=String(st.per);$('#buf').value=String(st.buf);$('#bufv').textContent=st.buf;
+$('#per').addEventListener('change',e=>{st.per=+e.target.value;keep();renderOv()});
+$('#buf').addEventListener('input',e=>{st.buf=+e.target.value;$('#bufv').textContent=e.target.value;keep();renderOv()});
+$('#reload').addEventListener('click',openBeheer);
+async function copy(text,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent='Gekopieerd'}catch(e){btn.textContent='Kopiëren lukt niet'}setTimeout(()=>btn.textContent=old,1800)}
+const csv=rows=>rows.map(r=>r.map(v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+const n2=(v,d=0)=>fin(v)?v.toFixed(d).replace('.',','):'';
+const jn=v=>v===true?'ja':v===false?'nee':'';
+$('#copyov').addEventListener('click',e=>{const {rows}=overview();copy(csv([['Kenteken','Accu kWh','Shifts','Km','Gemiddeld km','Slechte dag km','Planning km','kWh/km'],...rows.map(r=>[r.name,r.cap??'',r.a.n,n2(r.a.km),n2(r.a.avg),n2(r.a.bad),n2(r.plan),n2(r.a.verbr,3)])]),e.target)});
+
+/* shifts */
+let armed=null;
+function renderSh(){const f=$('#sf').value,s0=$('#ss').value;
+ const list=shifts.map(s=>(s._c=calc(s),s)).filter(s=>(!f||s.key===f)&&(!s0||(s0==='open'?!s._c.done:s._c.done)));const shown=list.slice(0,300);
+ $('#shtab').innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Shift</th><th>Kenteken</th><th>Chauffeur</th><th>Tijden</th><th>Km</th><th>Laadstand</th><th>Actieradius</th><th>Snelweg / kachel</th><th>Opmerking</th><th></th></tr></thead><tbody>${shown.map(s=>{const c=s._c;return `<tr><td>${esc(s.datum)}</td><td>${esc(s.shift)}${c.done?'':' <span class="tag open">open</span>'}${s.bron==='samsara'?' <span class="tag">Samsara</span>':''}</td><td>${esc(s.kenteken)}</td><td>${esc(s.chauffeur)}</td><td>${s.vertrek_at?hm(s.vertrek_at):''}${s.terug_at?' – '+hm(s.terug_at):''}</td><td>${fmt(c.km)}</td><td>${fin(s.soc_vertrek)?fmt(s.soc_vertrek)+'%':''}${fin(s.soc_terug)?' → '+fmt(s.soc_terug)+'%':''}${s.kwh?fmt(s.kwh,1)+' kWh':''}</td><td>${c.range?fmt(c.range)+' km':'–'}</td><td>${[jn(s.snelweg),jn(s.kachel)].filter(Boolean).join(' / ')}</td><td>${esc(s.opmerking)}</td><td><button type="button" data-del="${esc(s.id)}">${armed===s.id?'Zeker?':'Verwijder'}</button></td></tr>`}).join('')}</tbody></table>${list.length>300?`<p class="note">De nieuwste 300 van ${list.length} getoond.</p>`:''}`:'<div class="empty">Geen shifts gevonden.</div>'}
+$('#sf').addEventListener('change',renderSh);$('#ss').addEventListener('change',renderSh);
+$('#copysh').addEventListener('click',e=>{const l=shifts.map(s=>(s._c=calc(s),s));copy(csv([['Datum','Shift','Kenteken','Chauffeur','Vertrek','Terug','Km-stand vertrek','Km-stand terug','Km','Laadstand vertrek','Laadstand terug','kWh','Actieradius km','Snelweg','Kachel','Bron','Opmerking'],...l.map(s=>[s.datum,s.shift,s.kenteken,s.chauffeur,hm(s.vertrek_at),hm(s.terug_at),n2(s.km_vertrek),n2(s.km_terug),n2(s._c.km,1),n2(s.soc_vertrek),n2(s.soc_terug),n2(s.kwh,2),n2(s._c.range),jn(s.snelweg),jn(s.kachel),s.bron,s.opmerking])]),e.target)});
+let undo=null,tt=0;
+function toast(t,fn){$('#tmsg').textContent=t;undo=fn;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;undo=null},8000)}
+$('#tundo').addEventListener('click',async()=>{const f=undo;undo=null;$('#toast').hidden=true;if(f)try{await f();await openBeheer()}catch(e){showErr('Herstellen mislukt: '+e.message)}});
+const strip=s=>{const {key,_c,...d}=s;return d};
+$('#shtab').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+ if(armed!==id){armed=id;renderSh();return}armed=null;const s=shifts.find(x=>String(x.id)===id);if(!s)return;
+ try{await api(`${T_SH}?id=eq.${encodeURIComponent(id)}`,{method:'DELETE'});shifts=shifts.filter(x=>x!==s);renderB();toast('Shift verwijderd',()=>api(T_SH,{method:'POST',body:strip(s),prefer:'return=minimal'}))}catch(x){showErr(x.message)}});
+
+/* bussen */
+let barmed=null;const fb=$('#f-bus');
+function renderBu(){const extra=[...new Map(shifts.filter(s=>!busOf(s.key)).map(s=>[s.key,s.kenteken])).values()];
+ $('#butab').innerHTML=(bussen.length?`<table class="stack"><thead><tr><th>Kenteken</th><th>Bruikbare accu</th><th>Type</th><th>Shifts</th><th></th></tr></thead><tbody>${bussen.map(b=>`<tr><td><span class="plate">${esc(b.kenteken)}</span></td><td>${b.cap_kwh?fmt(b.cap_kwh,1)+' kWh':'–'}</td><td>${esc(b.type)}</td><td>${shifts.filter(s=>s.key===b.key).length}</td><td><div class="row"><button type="button" data-edit="${esc(b.kenteken)}">Wijzig</button><button type="button" data-bdel="${esc(b.kenteken)}">${barmed===b.kenteken?'Zeker?':'Verwijder'}</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nog geen bussen. Voeg ze hierboven toe.</div>')
+ +(extra.length?`<h3 style="margin:22px 0 8px">Kentekens uit metingen zonder busgegevens</h3><div class="row">${extra.map(n=>`<button type="button" data-add="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:'')}
+fb.addEventListener('submit',async e=>{e.preventDefault();const k=nice(fb.kenteken.value),cap=num(fb.cap.value),m=$('#bmsg');
+ if(!keyOf(k))return msg(m,'Vul het kenteken in.',true);if(fin(cap)&&(cap<10||cap>400))return msg(m,'Accucapaciteit lijkt niet te kloppen (10–400 kWh).',true);
+ const same=busOf(keyOf(k));const name=same?same.kenteken:k;
+ try{await api(T_BU+'?on_conflict=kenteken',{method:'POST',body:{kenteken:name,cap_kwh:fin(cap)?cap:null,type:fb.type.value.trim()||null,actief:true,updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal'});msg(m,'Opgeslagen: '+name);fb.reset();await loadBussen();renderB()}catch(x){msg(m,x.message,true)}});
+$('#butab').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.add!=null){fb.kenteken.value=t.dataset.add;fb.cap.focus();return}
+ if(t.dataset.edit){const b=bussen.find(x=>x.kenteken===t.dataset.edit);fb.kenteken.value=b.kenteken;fb.cap.value=b.cap_kwh??'';fb.type.value=b.type||'';fb.cap.focus();scrollTo(0,0);return}
+ if(t.dataset.bdel){const k=t.dataset.bdel;if(barmed!==k){barmed=k;renderBu();return}barmed=null;const b=bussen.find(x=>x.kenteken===k);if(!b)return;
+  try{await api(`${T_BU}?kenteken=eq.${encodeURIComponent(k)}`,{method:'DELETE'});await loadBussen();renderB();toast('Bus verwijderd (metingen blijven bewaard)',()=>api(T_BU,{method:'POST',body:{kenteken:b.kenteken,cap_kwh:b.cap_kwh,type:b.type,actief:b.actief},prefer:'return=minimal'}))}catch(x){showErr(x.message)}}});
+
+/* import */
+$('#idate').value=today();let parsed=[];
+function parseTable(t){const lines=t.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return null;const h0=lines[0];
+ const d=h0.includes('\t')?'\t':(h0.split(';').length>=h0.split(',').length?';':',');
+ const split=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===d&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim())};
+ const h=split(h0).map(s=>s.toLowerCase());const skip=/effic|kosten|cost|%|idle|stationair|co2|emiss/;const find=re=>h.findIndex(x=>re.test(x)&&!skip.test(x));
+ return {ci:{k:find(/vehicle|voertuig|kenteken|license|plate|naam|name/),km:find(/distance|afstand|kilomet|\bkm\b|mile|mijl/),kwh:find(/energy|energie|kwh/),d:find(/date|datum/)},rows:lines.slice(1).map(split)}}
+function importPreview(){const p=parseTable($('#itext').value),box=$('#iprev');parsed=[];if(!p){box.innerHTML='';$('#ido').disabled=true;return}
+ const {ci,rows}=p;const miss=[ci.k<0&&'voertuig/kenteken',ci.km<0&&'afstand',ci.kwh<0&&'energie (kWh)'].filter(Boolean);
+ if(miss.length){box.innerHTML=`<p class="hint">Kolom niet gevonden: ${miss.join(', ')}. Is de kopregel meegekopieerd?</p>`;$('#ido').disabled=true;return}
+ const unit=+$('#iunit').value;
+ parsed=rows.map(c=>{const k=nice(c[ci.k]);const km=num(c[ci.km])*unit,kwh=num(c[ci.kwh]);let dt=ci.d>=0?String(c[ci.d]||'').slice(0,10):'';const m=dt.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)dt=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))dt=$('#idate').value||today();
+  const b=busOf(keyOf(k));return {kenteken:b?b.kenteken:k,km,kwh,datum:dt,ok:!!keyOf(k)&&km>0&&kwh>0}});
+ const good=parsed.filter(r=>r.ok).length;
+ box.innerHTML=`<p class="note">${good} van ${parsed.length} regels bruikbaar.</p><div class="scroll"><table><thead><tr><th>Kenteken</th><th>Datum</th><th>Km</th><th>kWh</th><th>kWh/km</th></tr></thead><tbody>${parsed.slice(0,60).map(r=>`<tr style="${r.ok?'':'opacity:.45'}"><td>${esc(r.kenteken)}</td><td>${esc(r.datum)}</td><td>${fmt(r.km,1)}</td><td>${fmt(r.kwh,1)}</td><td>${r.ok?fmt(r.kwh/r.km,2):'–'}</td></tr>`).join('')}</tbody></table></div>`;$('#ido').disabled=!good}
+['input','change'].forEach(ev=>['#itext','#iunit','#idate'].forEach(s=>$(s).addEventListener(ev,importPreview)));
+$('#ido').addEventListener('click',async()=>{const l=parsed.filter(r=>r.ok);if(!l.length)return;$('#ido').disabled=true;const m=$('#imsg');
+ try{await api(T_SH,{method:'POST',body:l.map(r=>({kenteken:r.kenteken,datum:r.datum,shift:'Periode',km:r.km,kwh:r.kwh,bron:'samsara'})),prefer:'return=minimal'});msg(m,`${l.length} regels geïmporteerd.`);$('#itext').value='';importPreview();await openBeheer()}catch(x){msg(m,x.message,true);$('#ido').disabled=false}});
+
+/* qr */
+function drawQR(){const url=location.origin+location.pathname;$('#qrurl').textContent=url;
+ if(typeof qrcode!=='function'){$('#qr').textContent='QR-code kon niet laden.';return}const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
+$('#print').addEventListener('click',()=>window.print());
+
+route();
+}
+</script>
+</body>
+</html>
