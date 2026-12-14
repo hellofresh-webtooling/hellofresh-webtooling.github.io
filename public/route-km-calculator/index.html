@@ -127,7 +127,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
       </ol>
       <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
-      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner en de totale km vastgelegd. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken en de totale km vastgelegd, plus per route de km (heen, tussen de stops, terug), toegevoegde laadstops, km-correcties, problemen (zoals adressen die niet gevonden worden, alleen met postcodecijfers) en welke functies je gebruikt. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
       <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
     </section>
 
@@ -161,15 +161,17 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li><b>Gekleurde stippen en lijn</b> = jouw stops en de route over de wegen. Elke route heeft een eigen kleur. Ga met de muis op een stip staan voor het adres.</li>
         <li><b>Gele ⚡-bolletjes</b> = alle 185 Fastned-laadstations in Nederland.</li>
         <li><b>Blauwe ⚡-bolletjes</b> = de Electra-snellaadstations in Nederland. Met onze Electra-laadpas kun je bij Electra én bij Fastned laden.</li>
+        <li>Fastned en Electra houden altijd hun eigen kleur (geel en blauw), ook als ze aan de snelweg liggen. De meeste Fastned-stations liggen op een verzorgingsplaats.</li>
         <li><b>Alle andere laadpalen</b> staan er alleen op als ze een <b>vaste kabel</b> hebben: je hebt dan geen eigen laadkabel nodig. Dat zijn alle snelladers (CCS/CHAdeMO) en gewone palen met een vaste Type 2-kabel. Palen met alleen een stopcontact (eigen kabel nodig) worden niet getoond.</li>
         <li>Kleur: <span class="lgd" style="background:#e03131"></span> <b>rood</b> = aan de snelweg (op of bij een verzorgingsplaats of parkeerplaats langs de snelweg), <span class="lgd" style="background:#2f9e44"></span> <b>groen</b> = niet aan de snelweg (in de stad, bij een winkel, enz.).</li>
         <li>Grootte: hoe groter de stip, hoe sneller de paal. Met <b>Laadsnelheid tonen</b> onder de kaart laat je alleen snelle (50 kW+) of ultrasnelle (150 kW+) palen zien.</li>
+        <li><b>Aan- en uitzetten:</b> rechtsboven op de kaart zet je Fastned, Electra, "aan de snelweg" en "niet aan de snelweg" los aan of uit. Is de kaart smal, klik dan eerst op het <b>lagen-icoon</b> (de gestapelde vierkantjes) rechtsboven.</li>
         <li><b>Alleen palen voor de Electra-laadpas:</b> de kaart toont alleen openbare laadpalen waar de Electra-laadpas werkt. Tesla Superchargers en privé-palen (bijv. alleen voor klanten of bewoners) worden weggelaten. Electra laat je bij vrijwel alle andere openbare netwerken laden; daar betaal je het tarief van de exploitant.</li>
-        <li>De gegevens van de overige laadpalen komen uit OpenStreetMap. Bij een snellader zonder bekend vermogen gaat de tool uit van 50 kW. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
+        <li>De gegevens van de overige laadpalen komen uit de officiële landelijke laadpuntdata van NDW (DOT-NL), waar exploitanten hun openbare laadpunten verplicht melden. De lijst wordt elke nacht automatisch bijgewerkt. Of een paal aan de snelweg ligt, bepaalt de tool met het Nationaal Wegenbestand van Rijkswaterstaat: binnen 250 meter van een verzorgings- of parkeerplaats langs een rijksweg. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
       </ul>
       <p><b>Laadstop toevoegen:</b></p>
       <ol class="hsteps">
-        <li>Klik op een ⚡-station. Je ziet de naam en het dichtstbijzijnde adres.</li>
+        <li>Klik op een ⚡-station of een rode/groene stip. Je ziet de naam en het adres. Bij rode en groene stippen zie je ook het vermogen, de aansluitingen (CCS, CHAdeMO of Type 2 met vaste kabel), het aantal laadpunten en de exploitant.</li>
         <li>Kies bij <i>Plek in de route</i> waar de laadstop moet komen (aan het begin, na een bepaalde stop of aan het eind). Bij meerdere routes kies je eerst de route.</li>
         <li>Klik op <b>Toevoegen aan berekening</b>. De route wordt opnieuw berekend en je ziet hoeveel km de <b>omweg</b> kost.</li>
         <li>Spijt? Klik bij de route op <b>verwijder</b> naast de laadstop.</li>
@@ -208,6 +210,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
       <h3>Problemen oplossen</h3>
       <dl class="hdl">
         <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in Claude of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
+        <dt>Geen rode of groene stippen op de kaart</dt><dd>Onder de kaart staat dan een melding. De lijst met laadpalen wordt elke nacht vernieuwd; lukt het laden even niet, herlaad de pagina dan later. Kijk ook of "aan de snelweg" en "niet aan de snelweg" rechtsboven op de kaart aan staan, en of <b>Laadsnelheid tonen</b> niet op 150 kW+ staat.</dd>
         <dt>"Adres niet gevonden"</dt><dd>De postcode of het huisnummer klopt niet. Controleer de stop in het routesysteem.</dd>
         <dt>"Routedienst is druk / niet bereikbaar"</dt><dd>Wacht een minuut en klik opnieuw op <b>Bereken km</b>.</dd>
         <dt>"TomTom weigert de sleutel"</dt><dd>Kies <b>OSRM</b> om door te werken en meld het bij Leroy.</dd>
@@ -364,7 +367,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
   <p class="foot" id="osmInfo" style="margin:4px 0 0"></p>
 </section>
 </div>
-  <p class="foot">Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst (185, peildatum 1-12-2026) en Electra-stationskaart (24, peildatum 12-12-2026); coördinaten van fastnedcharging.com, Open Charge Map (CC BY 4.0) en Rijkswaterstaat-hectometerpalen (PDOK). Nieuwe Fastned-stations en alle overige laadpalen uit OpenStreetMap (© OpenStreetMap-bijdragers). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
+  <p class="foot">Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst (185, peildatum 1-12-2026) en Electra-stationskaart (24, peildatum 12-12-2026); coördinaten van fastnedcharging.com, Open Charge Map (CC BY 4.0) en Rijkswaterstaat-hectometerpalen (PDOK). Nieuwe Fastned-stations uit OpenStreetMap (© OpenStreetMap-bijdragers). Overige laadpalen: NDW DOT-NL; snelwegen: Nationaal Wegenbestand (Rijkswaterstaat/PDOK). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -405,7 +408,7 @@ function parseRuiam(text){
     const pc=body.match(PC);if(!pc) return;
     const a=splitAddr(body.slice(0,pc.index));if(!a) return;
     const cm=body.slice(pc.index+pc[0].length).match(/^\s*([^,]*?)\s*,\s*NL/);
-    out.push({route:m[2],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
+    out.push({route:m[2],ymd:m[1],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
       city:cm?cm[1].replace(/\s+/g,' ').trim():'',hub:m[3]==='9999'||/^hub\b/i.test(nm?nm[2]:'')});
   });
   return out;
@@ -423,7 +426,8 @@ function parsePlain(text){
 function buildRoutes(text){
   let s=parseRuiam(text);if(!s.length) s=parsePlain(text);
   const by=new Map();for(const x of s){if(!by.has(x.route)) by.set(x.route,[]);by.get(x.route).push(x)}
-  return [...by].map(([nr,l])=>({nr,all:l,stops:l.filter(x=>!x.hub)}));
+  const ymd=l=>{const d=(l.find(x=>x.ymd)||{}).ymd;return d?`20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}`:''};
+  return [...by].map(([nr,l])=>({nr,datum:ymd(l),all:l,stops:l.filter(x=>!x.hub)}));
 }
 
 // ---- adressen ----
@@ -466,6 +470,7 @@ async function osrm(coords){
   }
 }
 const TT='https://api.tomtom.com/routing/1/calculateRoute/';
+let ttCalls=0;
 async function tomtom(pts){
   const key=$('ttkey').value.trim();
   if(!key) throw new Error('Vul eerst je TomTom API-sleutel in (bij Routeplanner).');
@@ -475,6 +480,7 @@ async function tomtom(pts){
     let r;
     try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=polyline&computeTravelTimeFor=none`)}
     catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
+    ttCalls++; // elk antwoord van TomTom telt als verzoek (ook foutmeldingen), voor het verbruik in het logboek
     if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat. Zie 🔑 TomTom-sleutel.');
     if(r.status===429||r.status>=500){last=r.status;await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
     const j=await r.json();
@@ -494,6 +500,7 @@ async function calc(r){
   if(!list.length) throw new Error('Geen stops gevonden (alleen hub-regels).');
   const geo=await geocodeAll(list,label);
   const miss=list.filter((_,i)=>!geo[i]);
+  r.probs=miss.map(s=>({type:'adres niet gevonden',pc4:s.pc.slice(0,4)}));
   if(miss.length) throw new Error('Adres niet gevonden: '+miss.map(s=>`${s.street} ${s.nr}${s.letter} (${s.pc})`).join('; '));
   const base=list.map((s,i)=>({...geo[i],isHub:s.hub,label:s.hub?'Hub':(s.num||String(i+1)),text:`${s.street} ${s.nr}${s.letter}${s.add?'-'+s.add:''}, ${s.city}`}));
   const ex=r.extra||[], pts=[];
@@ -580,18 +587,39 @@ function render(){
 // Plak hier de Web-app-URL van het Apps Script. Leeg = er wordt niets gelogd.
 const LOG_URL='https://script.google.com/macros/s/AKfycbx-Q1DguDFcabSmlE0e49TQqVtEnnYX5osN7xxFA_usaHCu65Ym6S3AuJ-uLpG3e-qu2w/exec';
 if(LOG_URL) document.getElementById('logNotice').classList.remove('hidden');
+function post(o){
+  if(!LOG_URL) return;
+  try{fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({v:3,gebruiker:user||'(geen naam)',...o})}).catch(()=>{})}catch{}
+}
+const r1=m=>Math.round((m||0)/100)/10;
+function routeInfo(r){
+  const x=r.res,v=view(x),ex=r.extra||[];
+  return {nr:r.nr,datum:r.datum||'',stops:r.stops.length,km:r1(v.total),heen:r1(v.out),tussen:r1(x.stopsD),terug:r1(v.hub),
+    eng:x.eng,osrm:x.alt&&!x.alt.err?r1(x.alt.total):'',laadstops:ex.length,omweg:x.baseD!=null?r1(x.total-x.baseD):0,
+    corr:(v.cOut||v.cHub)?1:0,pc4:x.pc4First||''};
+}
 function logUse(soort,list){
   if(!LOG_URL||!user) return;
   try{
     const ok=list.filter(r=>r.res);
-    const body=JSON.stringify({v:1,soort,gebruiker:user,
+    const tt=ttCalls;ttCalls=0;
+    if(soort==='herberekenen'&&!tt) return;
+    const probs=[];
+    list.forEach(r=>{
+      (r.probs||[]).forEach(p=>probs.push({...p,route:r.nr}));
+      if(r.err&&!(r.probs||[]).length) probs.push({type:/TomTom/.test(r.err)?(r.err.match(/fout \d+/)?.[0]?'TomTom '+r.err.match(/fout \d+/)[0]:'TomTom'):'berekening mislukt',route:r.nr,pc4:''});
+      if(r.res) r.res.pts.filter(p=>p.warn).forEach(()=>probs.push({type:'adres benaderd',route:r.nr,pc4:''}));
+    });
+    post({soort,tt,
       routes:list.length,berekend:ok.length,
       stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
       routeplanner:$('engine').value,
-      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10});
-    fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
+      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10,
+      routeDetails:soort==='berekenen'?ok.map(routeInfo):[],problemen:probs});
   }catch{}
 }
+const logFunctie=naam=>post({soort:'functie',functie:naam});
 $('go').addEventListener('click',async()=>{
   routes=buildRoutes($('paste').value);
   if(!routes.length){$('out').innerHTML='';status('Geen adressen gevonden. Elk adres moet een postcode hebben (bijv. 8017KR).');return}
@@ -602,17 +630,21 @@ $('go').addEventListener('click',async()=>{
   $('go').disabled=false;
   logUse('berekenen',routes);
 });
+$('out').addEventListener('click',e=>{const a=e.target.closest('a');if(!a) return;
+  if(a.classList.contains('gmb')) logFunctie('Google Maps – hele route');
+  else if(/check Google Maps/.test(a.textContent)) logFunctie('Google Maps – check heen/terug');});
 $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return;const r=routes[b.dataset.i];if(!r||!r.res) return;
-  if(b.dataset.rmx!==undefined){r.extra.splice(+b.dataset.rmx,1);await recalc(r);return}
+  if(b.dataset.rmx!==undefined){const [e]=r.extra.splice(+b.dataset.rmx,1);await recalc(r);logLaad('verwijderd',r,e&&e.ch);return}
   const dir=b.dataset.fix||b.dataset.save||b.dataset.reset;if(!dir) return;
   const key=r.res.eng+':'+(dir==='heen'?'heen:'+r.res.pc4First:'terug:'+r.res.pc4Last);
   if(b.dataset.fix){$(`fix-${dir}-${b.dataset.i}`).classList.toggle('hidden');return}
-  if(b.dataset.reset){corrSet(key,0);render();return}
+  if(b.dataset.reset){corrSet(key,0);render();post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(dir==='heen'?r.res.outD:r.res.hubD),echt:'herstel'});return}
   const val=parseFloat(String(document.querySelector(`[data-fixin="${dir}"][data-i="${b.dataset.i}"]`).value).replace(',','.'));
   if(!(val>0)){status('Vul de echte km in, bijv. 57,9.');return}
   const raw=dir==='heen'?r.res.outD:r.res.hubD;
   corrSet(key,val*1000-raw);render();
+  post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(raw),echt:Math.round(val*10)/10});
   status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
 });
 // Sleutel via link: ...#tomtom=SLEUTEL  -> eenmalig opslaan in deze browser en uit de adresbalk halen
@@ -638,7 +670,7 @@ let keyEdit=false;
 // ---- handleiding ----
 const help=$('help');
 const openHelp=()=>{try{help.showModal()}catch{help.setAttribute('open','')}};
-$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding')});
+$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding');logFunctie('handleiding')});
 $('helpClose').addEventListener('click',()=>help.close());
 help.addEventListener('close',()=>{if(location.hash==='#handleiding') history.replaceState(null,'',location.pathname+location.search)});
 help.addEventListener('click',e=>{if(e.target===help) help.close()});
@@ -646,7 +678,7 @@ help.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.pre
 if(location.hash==='#handleiding') openHelp();
 const keyhelp=$('keyhelp');
 const openKeyHelp=()=>{if(help.open)help.close();try{keyhelp.showModal()}catch{keyhelp.setAttribute('open','')}history.replaceState(null,'','#sleutel')};
-$('keyHelpBtn').addEventListener('click',openKeyHelp);
+$('keyHelpBtn').addEventListener('click',()=>{openKeyHelp();logFunctie('sleutel-handleiding')});
 document.querySelectorAll('.openKeyHelp').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();openKeyHelp()}));
 $('keyhelpClose').addEventListener('click',()=>keyhelp.close());
 keyhelp.addEventListener('close',()=>{if(location.hash==='#sleutel') history.replaceState(null,'',location.pathname+location.search)});
@@ -766,23 +798,17 @@ function cardOk(t){
   return true;
 }
 const isOwnNet=c=>/fastned|electra(?!clear|bel)/i.test(c.op||'')||/^fastned/i.test(c.name);
+// Laadpalen met vaste kabel: kant-en-klaar bestand dat elke nacht door GitHub wordt gemaakt
+// uit NDW DOT-NL (alle openbare laadpunten) en het Nationaal Wegenbestand (snelweg ja/nee).
+let lpMeta=null;
 async function loadFastAll(){
-  try{const c=JSON.parse(localStorage.getItem('rc:kabel1')||'null');if(c&&Date.now()-c.t<7*864e5) return c}catch{}
-  const ql=`[out:json][timeout:95];(nwr["amenity"="charging_station"][~"^socket:(type2_combo|chademo|type2_cable)$"~"."]${BB};nwr["amenity"="charging_station"][~"(:output|^maxpower)$"~"([5-9][0-9]|[1-9][0-9]{2}) ?kW"]${BB};);out center tags;nwr["highway"~"^(services|rest_area)$"]${BB};out bb;`;
-  const els=await overpass(ql,100000);
-  if(!els) return {t:0,list:[],failed:true};
-  const svcW=[],svcN=[];
-  for(const e of els){if(e.tags&&e.tags.amenity==='charging_station') continue;
-    if(e.bounds) svcW.push(e.bounds); else if(e.lat!=null) svcN.push({lat:e.lat,lon:e.lon});}
-  const onHw=c=>svcW.some(b=>c.lat>=b.minlat-.0012&&c.lat<=b.maxlat+.0012&&c.lon>=b.minlon-.0018&&c.lon<=b.maxlon+.0018)
-    ||svcN.some(n=>Math.abs(n.lat-c.lat)<.005&&Math.abs(n.lon-c.lon)<.008&&dist(n,c)<350);
-  const list=els.filter(e=>e.tags&&e.tags.amenity==='charging_station').map(osmCh).filter(c=>c&&!isOwnNet(c))
-    .map(c=>[+c.lat.toFixed(5),+c.lon.toFixed(5),onHw(c)?'snelweg':'overig',c.kwMax,c.name,c.op,c.socks.join(', '),c.addr||'',c.id,c.dc?1:0]);
-  const res={t:Date.now(),list};
-  try{localStorage.setItem('rc:kabel1',JSON.stringify(res))}catch{}
-  return res;
+  try{
+    const r=await fetch('laadpalen.json',{cache:'no-cache'});
+    if(!r.ok) return {list:[],failed:true,missing:r.status===404};
+    const j=await r.json();lpMeta=j;return {list:j.list||[]};
+  }catch{return {list:[],failed:true}}
 }
-const unpack=a=>({lat:a[0],lon:a[1],loc:a[2],kwMax:a[3],name:a[4],op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:a[8],dc:!!a[9],net:'osm',src:'osm'});
+const unpack=a=>({lat:a[0],lon:a[1],loc:a[2]?'snelweg':'overig',kwMax:a[3],name:a[4]||a[5]||'Laadpunt',op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:'ndw:'+a[8],dc:!!a[9],n:a[10]||0,net:'osm',src:'ndw'});
 const speedTxt=c=>c.kwMax?`tot ${c.kwMax} kW`+(c.kwMax>=150?' (ultrasnel)':c.kwMax>=50?' (snel)':c.kwMax>22?' (semi-snel)':' (normaal)'):c.dc?'snellader, vermogen onbekend':'vermogen onbekend';
 const FN_MISSING=[];
 const FN_TOTAL=FN_KNOWN.length+FN_MISSING.length;
@@ -848,7 +874,7 @@ function popupHtml(ch){
   }
   const g=`https://www.google.com/maps/search/?api=1&query=${ch.lat.toFixed(6)},${ch.lon.toFixed(6)}`;
   const net=ch.net==='electra'?'<span class="lgd el">⚡</span> ':ch.net==='osm'?`<span class="lgd" style="background:${LOCC[ch.loc]}"></span> `:'<span class="lgd fn">⚡</span> ';
-  const info=ch.net==='osm'?`<div class="muted"><b style="color:${LOCC[ch.loc]}">${esc(LOCL[ch.loc])}</b> · ${esc(speedTxt(ch))}</div><div class="muted">🔌 Vaste kabel aan de paal, geen eigen laadkabel nodig</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
+  const info=ch.net==='osm'?`<div class="muted"><b style="color:${LOCC[ch.loc]}">${esc(LOCL[ch.loc])}</b> · ${esc(speedTxt(ch))}</div><div class="muted">🔌 Vaste kabel aan de paal, geen eigen laadkabel nodig${ch.n?` · ${ch.n} laadpunt${ch.n>1?'en':''}`:''}</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
   return `<div class="ppop"><b>${net}${esc(ch.name)}</b>${ch.src==='benadering'?'<div class="muted">Locatie bij benadering (verzorgingsplaats uit OpenStreetMap)</div>':''}<div class="muted" data-padr>${ch.addr?'Adres: '+esc(ch.addr):'Adres opzoeken…'}</div>${ch.kw?`<div class="muted">Snelladen tot ${ch.kw} kW · laden met de Electra-laadpas</div>`:''}${info}<div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
 }
 function posOptions(r){
@@ -896,7 +922,6 @@ function osmMarker(ch){
 }
 function addOsm(list){
   for(const ch of list){
-    if([...chargers,...elChargers].some(o=>Math.abs(o.lat-ch.lat)<.002&&Math.abs(o.lon-ch.lon)<.003&&dist(o,ch)<150)) continue;
     osmAll.push(ch);
   }
   drawOsm();
@@ -929,18 +954,28 @@ function bindPopup(el,ch){
     const r=routes[+(pr?.value||0)];if(!r) return;
     r.extra=r.extra||[];r.extra.push({after:+pp.value,ch});
     map.closePopup();status(`${ch.name} toegevoegd aan route ${r.nr}; opnieuw berekenen…`);
-    await recalc(r);
+    await recalc(r);logLaad('toegevoegd',r,ch);
   };
+}
+function logLaad(actie,r,ch){
+  if(!ch||!user) return;
+  const x=r.res;
+  post({soort:'laadstop',actie,route:r.nr,datum:r.datum||'',
+    netwerk:ch.net==='electra'?'Electra':ch.net==='osm'?(ch.op||'overig'):'Fastned',naam:ch.name,
+    plek:ch.net==='osm'?(ch.loc==='snelweg'?'aan de snelweg':'niet aan de snelweg'):'',kw:ch.kwMax||ch.kw||'',
+    omweg:x&&x.baseD!=null?r1(x.total-x.baseD):'',routeKm:x?r1(view(x).total):''});
 }
 async function recalc(r){
   try{r.err=null;r.res=await calc(r)}catch(e){r.err=e.message}
   render();drawStops(false);status(r.err?'⚠ '+r.err:`Route ${r.nr} opnieuw berekend.`);
+  logUse('herberekenen',[r]);
 }
 if(window.L){
   map=L.map('map',{scrollWheelZoom:true}).setView([52.25,5.6],7);
   cvR=L.canvas({padding:.5});
   LOC.forEach(x=>{spLayer[x.k]=L.layerGroup().addTo(map)});
-  $('minKw').addEventListener('change',()=>{minKw=+$('minKw').value;drawOsm()});
+  $('minKw').addEventListener('change',()=>{minKw=+$('minKw').value;drawOsm();logFunctie('filter laadsnelheid '+(minKw?minKw+' kW+':'alle'))});
+  map.on('popupopen',ev=>{const t=ev.popup.getElement()?.querySelector('.ppop b')?.textContent||'';logFunctie('laadpaal bekeken'+(/Electra/.test(t)?' (Electra)':/Fastned/.test(t)?' (Fastned)':''))});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   drawChargers();
   $('mapInfo').textContent=`Alle ${FN_TOTAL} officiële Fastned-locaties (geel) en ${EL_KNOWN.length} Electra-locaties (blauw) in Nederland op de kaart; nieuwe Fastned-stations worden opgezocht…`;
@@ -951,14 +986,14 @@ if(window.L){
       :`${onList} van ${FN_TOTAL} officiële Fastned-locaties op de kaart${approx?` (${approx} bij benadering)`:''}${res.extra.length?`, plus ${res.extra.length} extra uit OpenStreetMap`:''}.`;
     t+=` Electra: ${EL_KNOWN.length} locaties (blauw).`;
     $('mapInfo').innerHTML=esc(t)+(!res.failed&&res.notFound.length?` <details style="margin-top:4px"><summary>${res.notFound.length} locaties niet gevonden in OpenStreetMap</summary>${esc(res.notFound.join(', '))}</details>`:'');
-    $('osmInfo').textContent='Overige laadpalen met vaste kabel worden opgehaald (de eerste keer kan dit even duren)…';
-    return loadFastAll();
-  }).then(r=>{
-    if(!r) return;
-    if(r.failed){$('osmInfo').textContent='Overige laadpalen (OpenStreetMap) konden nu niet geladen worden. Herlaad de pagina later.';return}
-    addOsm(r.list.map(unpack));buildCtl();
+  });
+  $('osmInfo').textContent='Overige laadpalen met vaste kabel worden geladen…';
+  loadFastAll().then(r=>{
+    if(r.failed){$('osmInfo').textContent=r.missing?'De laadpalenlijst wordt vannacht voor het eerst klaargezet. Probeer het later opnieuw.':'Overige laadpalen konden nu niet geladen worden. Herlaad de pagina later.';return}
+    addOsm(r.list.map(unpack).filter(c=>!isOwnNet(c)));buildCtl();
     const nH=osmAll.filter(c=>c.loc==='snelweg').length;
-    $('osmInfo').textContent=`Overige openbare laadpalen met vaste kabel waar de Electra-laadpas werkt (OpenStreetMap, zonder Tesla en privé-palen): ${osmAll.length}, waarvan ${nH} aan de snelweg.`;
+    const dt=lpMeta?.bijgewerkt?new Date(lpMeta.bijgewerkt).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'';
+    $('osmInfo').textContent=`Overige openbare laadlocaties met vaste kabel waar de Electra-laadpas werkt: ${osmAll.length}, waarvan ${nH} aan de snelweg (zonder Tesla en palen alleen voor klanten). Bron: NDW, officiële laadpuntdata${dt?`, bijgewerkt ${dt}`:''}.`;
   });
 }else{$('mapInfo').textContent='Kaart kon niet laden (geen internet?). De calculator werkt wel.'}
 window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
