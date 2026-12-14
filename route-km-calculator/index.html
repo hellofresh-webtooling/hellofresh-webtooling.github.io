@@ -127,7 +127,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
       </ol>
       <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
-      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner en de totale km vastgelegd. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken en de totale km vastgelegd. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
       <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
     </section>
 
@@ -469,6 +469,7 @@ async function osrm(coords){
   }
 }
 const TT='https://api.tomtom.com/routing/1/calculateRoute/';
+let ttCalls=0;
 async function tomtom(pts){
   const key=$('ttkey').value.trim();
   if(!key) throw new Error('Vul eerst je TomTom API-sleutel in (bij Routeplanner).');
@@ -478,6 +479,7 @@ async function tomtom(pts){
     let r;
     try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=polyline&computeTravelTimeFor=none`)}
     catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
+    ttCalls++; // elk antwoord van TomTom telt als verzoek (ook foutmeldingen), voor het verbruik in het logboek
     if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat. Zie 🔑 TomTom-sleutel.');
     if(r.status===429||r.status>=500){last=r.status;await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
     const j=await r.json();
@@ -587,7 +589,9 @@ function logUse(soort,list){
   if(!LOG_URL||!user) return;
   try{
     const ok=list.filter(r=>r.res);
-    const body=JSON.stringify({v:1,soort,gebruiker:user,
+    const tt=ttCalls;ttCalls=0;
+    if(soort==='herberekenen'&&!tt) return;
+    const body=JSON.stringify({v:2,soort,gebruiker:user,tt,
       routes:list.length,berekend:ok.length,
       stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
       routeplanner:$('engine').value,
@@ -931,6 +935,7 @@ function bindPopup(el,ch){
 async function recalc(r){
   try{r.err=null;r.res=await calc(r)}catch(e){r.err=e.message}
   render();drawStops(false);status(r.err?'⚠ '+r.err:`Route ${r.nr} opnieuw berekend.`);
+  logUse('herberekenen',[r]);
 }
 if(window.L){
   map=L.map('map',{scrollWheelZoom:true}).setView([52.25,5.6],7);
