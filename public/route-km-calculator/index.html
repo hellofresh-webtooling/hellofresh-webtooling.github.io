@@ -127,7 +127,7 @@ button.small{min-height:36px;padding:6px 10px;font-size:14px}
         <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
       </ol>
       <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
-      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken en de totale km vastgelegd, plus per route de km (heen, tussen de stops, terug), toegevoegde laadstops, km-correcties, problemen (zoals adressen die niet gevonden worden, alleen met postcodecijfers) en welke functies je gebruikt. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken, de ritnummers en de totale km vastgelegd, plus per route de km (heen, tussen de stops, terug), toegevoegde laadstops, km-correcties, problemen (zoals adressen die niet gevonden worden, alleen met postcodecijfers) en welke functies je gebruikt. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
       <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
     </section>
 
@@ -611,7 +611,7 @@ function logUse(soort,list){
       if(r.err&&!(r.probs||[]).length) probs.push({type:/TomTom/.test(r.err)?(r.err.match(/fout \d+/)?.[0]?'TomTom '+r.err.match(/fout \d+/)[0]:'TomTom'):'berekening mislukt',route:r.nr,pc4:''});
       if(r.res) r.res.pts.filter(p=>p.warn).forEach(()=>probs.push({type:'adres benaderd',route:r.nr,pc4:''}));
     });
-    post({soort,tt,
+    post({soort,tt,ritten:list.map(r=>r.nr).join(', '),
       routes:list.length,berekend:ok.length,
       stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
       routeplanner:$('engine').value,

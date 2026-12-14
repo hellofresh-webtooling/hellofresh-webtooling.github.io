@@ -18,7 +18,7 @@ const TOMTOM_GRATIS = 20000; // gratis Routing-verzoeken per maand per TomTom-ac
 const TZ = 'Europe/Amsterdam';
 
 const TABS = {
-  Logboek:    ['Datum/tijd', 'Gebruiker', 'Soort', 'Routes', 'Berekend', 'Stops', 'Routeplanner', 'Totaal km', 'TomTom-verzoeken'],
+  Logboek:    ['Datum/tijd', 'Gebruiker', 'Soort', 'Routes', 'Berekend', 'Stops', 'Routeplanner', 'Totaal km', 'TomTom-verzoeken', 'Ritnummers'],
   Routes:     ['Laatst berekend', 'Ritdatum', 'Week', 'Route', 'Gebruiker', 'Stops', 'Totaal km', 'Heenrit km', 'Tussen stops km', 'Terugrit km', 'Routeplanner', 'OSRM km (bij Beide)', 'Laadstops', 'Omweg laden km', 'Gecorrigeerd', 'Postcodegebied start', 'Keer berekend'],
   Laadstops:  ['Datum/tijd', 'Gebruiker', 'Actie', 'Route', 'Ritdatum', 'Netwerk', 'Laadlocatie', 'Plek', 'Max kW', 'Omweg km', 'Route km na wijziging'],
   Correcties: ['Datum/tijd', 'Gebruiker', 'Route', 'Richting', 'Routeplanner', 'Postcodegebied', 'Berekend km', 'Echt km', 'Verschil km', 'Verschil %'],
@@ -52,7 +52,7 @@ function doPost(e) {
         // berekenen / herberekenen / test
         const tt = d.tt != null ? getal(d.tt) : (/^(tomtom|both)$/.test(String(d.routeplanner)) ? getal(d.berekend) : 0);
         tab('Logboek').appendRow([nu, gebruiker, veilig(tekst(soort, 20)), getal(d.routes), getal(d.berekend), getal(d.stops),
-          veilig(tekst(d.routeplanner, 10)), getal(d.km), tt]);
+          veilig(tekst(d.routeplanner, 10)), getal(d.km), tt, veilig(tekst(d.ritten, 500))]);
         if (Array.isArray(d.routeDetails) && d.routeDetails.length) routesBijwerken(nu, gebruiker, d.routeDetails);
         if (Array.isArray(d.problemen) && d.problemen.length) {
           const rows = d.problemen.slice(0, 200).map(p => [nu, gebruiker, veilig(tekst(p.type, 40)), veilig(tekst(p.route, 12)), veilig(tekst(p.pc4, 4))]);
