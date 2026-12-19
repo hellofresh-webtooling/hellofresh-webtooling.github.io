@@ -2703,6 +2703,9 @@ function renderWpOverzicht() {
   const defect      = wagenpark.filter(v => v.defect).length;
   const afwezig     = wagenpark.filter(v => !v.defect && v.aanwezig === false).length;
   const totaal      = wagenpark.length;
+  // Voor de dagtelling tellen alleen bussen die op de hub zijn: aanwezig of defect.
+  // Bussen op 'Niet aanwezig' tellen niet mee.
+  const opHub       = wagenpark.filter(v => v.defect || v.aanwezig !== false).length;
 
   const cls = n => n > 0 ? 'over' : (n < 0 ? 'tekort' : 'nul');
 
@@ -2710,7 +2713,7 @@ function renderWpOverzicht() {
     const el = document.getElementById('wp-overzicht-' + tab);
     if (!el) return;
     const ritten       = rows[tab].length;
-    const busOver      = totaal - ritten;
+    const busOver      = opHub - ritten;
     const zebraOver    = zebraCount - ritten;
     el.innerHTML = `
       <div class="wp-overzicht-header">&#128652; Wagenpark</div>
