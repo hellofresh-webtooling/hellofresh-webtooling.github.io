@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route km-calculator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23046A38%22/%3E%3Cpath d=%22M15 49C15 37 30 40 32 31S47 24 48 15%22 fill=%22none%22 stroke=%22%2391C11E%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2215%22 cy=%2249%22 r=%226.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2248%22 cy=%2215%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2248%22 cy=%2215%22 r=%223.5%22 fill=%22%23046A38%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAADlElEQVRYhb2WS0xUZxiGn++ccVQGHK5CVSiXMk3VIsYSvBBCF7XWppM0oZhUWxuaptU03RqTLgxtUhdNN72kduhCDEm7aYwlWk2TFsSUS1QiJMBAkVRsChlgBhiGufF3IYwz7eBl5uC7Ouf9vnOe9///c/mFaH2wd6NJW/wI1KsgpYAFY+QB+gVpDurpDr685F8uyPKBfmzPGyLqeyDNIOhKGtA0eT3w1R8DkQBL8B+jA62yJvWw2uM/0zkkS9M+bPTIy/NtVBZuB6BztI+eO87/ttwKbVy3y3RvzY2Dm01rOHP4JIcrDiByb0KVUjR3/8L7zZ8RCAWXW8vWjPve0rUXtnyBkGdUgI9feZcPa+oQEYYn7jDlnSEr1UrZ5lKUUrQO3YjqFquGUGIUHOBI5QEAGtvPs7XhEFsbDtHYfj6mdp+vyjUg1cgAm6w5ALT0tqOUQilFS297TC0qQbpmJBzgrnsCAPuOakQEEcG+ozqmFi2TkXAR+HXgAu9VHaN+r50a2y4EKMreDMC5zkurE0AEyrb42L9tDr/6nP7xbJ7LraV4CayU4lznRU5fPvv/a03Hd6tk4BmWMHUVbmy5/hh/rb6df9xVTMzqdIz0cevuUNzrk5oB6/owx190kWkJRzx/UGhzWmgdnMQXvPDQeyQcQATe2TcdgS8qoXXQwm/9qXgDj/5sJxygOMdPQVYAgGBYaGzLYnjC/Nj3Sfg13Jm/EDnuGklJCJ5wgMrieSpL5iPnN/9anxCcx12CZ/P8vLRtlqLsQMRzjq/ltiux0T9yAFuun4Nls+RnBmL8UZeZpmsZCcMfGkATxWvls1Tb5mL80KJw1WnhSl8agXBye5gVA4jAm7vd7CzwRbxgWOgYSaF1MJVpr54U+IEBCjJzabDXsa8kD7dvlJtjDtqGpvm5ZwMenzHgFQM8nZlH98kmMlLub5JKc2r5tOVtPL5xQ+HEew1PvHw0Bg5gMW/gxP6jhsPjBijMeipuY1H2plUL4Ik2brv+jtu4kp+kZjSgJ9o5ffksU96ZmK4p70zcf7kB+lPXK/J1wB6JtODlh+4rAEzOz3Cx9xr1TZ8wFmc7lbREOYRTNSbTxMIN4HnjCQ+UJxQKPqNx6veQLou1wOQThCsF9Xx33aUB+L/ucmqaVAH9TwDuUVAb/qbjJ4DIZy3cNeZaLLQ69BTzOCLpoNJA1hkEnQP6EOUIhUJH1Lfd15cL/wIqujTcqh3yXAAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAABqUlEQVQ4jY2TvUtbYRTGf+fexEiCBSlqjVYFETGISoulGW5RiS4RpVkEQcdGvbOburmUgjgIHVo6tf9AwUwqRWlVolACYkSKWrBYP4Zotd6YvB1MEb9yc8bznt/zPOflfQVAN/2dotQYQiOKPLLXBfBdBDM5tbgkGfizDQRAbUklAPG9bRAsSYmh682PPwJeO3i8e5AP/WOEjRAeVz6z61EdqNEQ1ZCLe9gIEZg0CUyahI3QZVPwO3LYGRH4fbzLK+MlgrB99Ov/kUuzg8sKk5htByzuDFBXeoFTF3rfj16JO4aeq/vgiocWQ62HnFoakVgB0S036sa0I5t7wHfCH0vjTaSIs+TdYe/selxpupoS+Er/srDhuRe+lUAEWmpPaPcd43TA1003X+KebCGvBPKdeQx3PKG6ZI25+BbTsQfsJ7JueF3gXd8IPU/bSasUryP97Cd+2MJk7uAcoO5R1WVDdGqKy3OCgXNday4PAFU/j/ao91YzG48yMfOJVDptjwur4hzwP1O6ms/lRd4sJSqoJd9+WxZ4Aaxkvqqdq4WwrEQFU1NL0/8A6RWCeVuniu8AAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="theme-color" content="#046A38">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#91C11E;--green:#046A38;--cream:#FAF7EF;--ink:#14261a;--muted:#5b6b5f;--line:#e3e0d4;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:16px max(4vw,16px)}
+header h1{margin:0;font-size:24px}
+header{position:relative}
+.hbtns{position:absolute;top:14px;right:max(3vw,16px);display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{background:#fff;color:var(--green);border:0;min-height:40px;padding:8px 14px;font-size:15px}
+@media(max-width:600px){.hbtns{position:static;margin-top:10px}}
+.hcode{font-family:ui-monospace,Consolas,monospace;background:#f1f3ef;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#help,#keyhelp{width:min(860px,94vw);max-height:90vh;padding:0;border:0;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--ink)}
+#help::backdrop,#keyhelp::backdrop{background:rgba(20,38,26,.55)}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--green);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:2}
+.hhead h2{color:#fff;margin:0;font-size:20px}
+.hclose{background:rgba(255,255,255,.15);color:#fff;min-height:40px;width:40px;padding:0;font-size:18px}
+.htoc{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--cream);position:sticky;top:68px;z-index:1}
+.htoc a{font-size:13px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--green);text-decoration:none;font-weight:600}
+.hbody{padding:6px 22px 22px;line-height:1.55}
+.hbody section{padding-top:14px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:130px}
+.hbody section:last-child{border-bottom:0}
+.hbody h3{color:var(--green);font-size:18px;margin:4px 0 8px}
+.hbody li{margin:4px 0}
+.hsteps{padding-left:22px}.hsteps li::marker{font-weight:700;color:var(--green)}
+.hdl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 14px;margin:8px 0}
+.hdl dt{font-weight:700}.hdl dd{margin:0}
+@media(max-width:600px){.hdl{grid-template-columns:1fr}.hdl dd{margin-bottom:6px}}
+.htip{background:#eef7dc;border:1px solid #c9e39a;border-radius:10px;padding:10px 12px}
+.hwarn{background:#fff4e0;border:1px solid #f0cf94;border-radius:10px;padding:10px 12px}
+.hfoot{color:var(--muted);font-size:14px}
+.hbody code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;flex:none;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:1500px;margin:auto;padding:20px max(3vw,16px)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.mapcard{position:sticky;top:12px}@media(max-width:1000px){.mapcard{position:static}}
+#map{height:min(78vh,720px);border-radius:10px;background:#e9e6da;margin-top:10px}@media(max-width:1000px){#map{height:420px}}
+.ppop{font:14px/1.4 system-ui,sans-serif;min-width:220px}.ppop b{color:var(--green)}.ppop select{font-size:14px;padding:6px;margin:6px 0}.ppop button{min-height:34px;padding:6px 10px;font-size:14px;width:100%}
+.ppop .muted{color:var(--muted);font-size:12.5px}
+.extra{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#eef7dc;border:1px solid #c9e39a;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:14px}
+.leaflet-div-icon.ch{background:none;border:0}
+.chdot{width:22px;height:22px;border-radius:50%;background:#f2a900;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;line-height:1}
+.chdot.sel{background:#046A38}
+.chdot.el{background:#1f5fd6;color:#fff}
+.lgd{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:10px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);vertical-align:-3px}
+.lgd.fn{background:#f2a900}.lgd.el{background:#1f5fd6;color:#fff}
+.leaflet-control-layers-expanded{padding:6px 10px;font-size:13px;line-height:1.6}
+.leaflet-control-layers input{width:auto!important;min-width:0;margin:0 6px 0 0;padding:0;flex:none}
+.leaflet-control-layers-overlays label>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+textarea{width:100%;min-height:220px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #cfcab9;border-radius:8px}
+input{width:100%;font:16px inherit;padding:9px 10px;border:1px solid #cfcab9;border-radius:8px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:600 16px inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--lime);color:#10240f;cursor:pointer;min-height:44px}
+button.sec{background:#fff;border:1px solid #cfcab9}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#status{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.5em}
+h2{margin:0;font-size:19px;color:var(--green)}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big div{flex:1 1 150px;background:var(--cream);border-radius:10px;padding:10px 12px}
+.big b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;color:var(--green);white-space:nowrap}
+.big span{font-size:13px;color:var(--muted)}
+.warn{background:#fff4e0;border:1px solid #f0cf94;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.err{background:#fde8eb;border:1px solid #f3b6c0;border-radius:10px;padding:10px 12px;margin-top:12px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700}
+.foot{font-size:12px;color:var(--muted)}
+.eng{margin-top:10px}select{width:100%;font:16px inherit;padding:9px 10px;border:1px solid #cfcab9;border-radius:8px;background:#fff}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--muted);vertical-align:middle}
+.cmp{font-size:14px;margin:10px 0 0;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px;margin:10px 0 0}.chk input{width:auto}
+.gm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.gmt{font-size:13px;color:var(--muted);width:100%}
+.gmb{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid #cfcab9;background:#fff;color:var(--green);font-weight:600;font-size:14px;text-decoration:none}
+.gmb:hover{background:#eef7dc}
+.corr{display:block;color:#b86e00;font-weight:600}
+.legact{display:block;margin-top:4px}
+.user .urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.user .urow+.urow{margin-top:8px}
+.user select,.user input{flex:1 1 180px;min-width:0}
+.user.need{outline:3px solid var(--lime)}
+.legact a,button.link{font:inherit;font-size:13px;color:var(--green);background:none;border:0;padding:0;min-height:0;text-decoration:underline;cursor:pointer}
+.fix{display:flex;gap:6px;margin-top:6px}.fix input{width:110px;padding:6px 8px;font-size:16px}
+button.small{min-height:36px;padding:6px 10px;font-size:14px}
+.hidden{display:none!important}
+
+/* ===================== HelloFresh-look (overrides) ===================== */
+:root{--lime:#91C11E;--lime-d:#7aa616;--lime-50:#f1f8e3;--green:#046A38;--green-d:#03532c;--green-50:#e8f2ec;
+  --cream:#F6F4EC;--ink:#18231b;--muted:#5f6d63;--line:#e6e2d6;--card:#fff;--radius:16px;
+  --shadow:0 1px 2px rgba(20,38,26,.05),0 6px 22px rgba(20,38,26,.07)}
+body{background:var(--cream);font:15.5px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big b{font-family:Poppins,Inter,system-ui,sans-serif;letter-spacing:-.01em}
+/* header */
+header{background:linear-gradient(120deg,#046A38 0%,#035a2f 70%,#024826 100%);padding:18px max(3vw,16px) 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--lime)}
+header .brand{flex:1 1 320px}
+header h1{font-size:22px;font-weight:700;line-height:1.2}
+header p{margin:3px 0 0;opacity:.85;font-size:13.5px}
+.logo{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px rgba(145,193,30,.55)}
+.htag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(145,193,30,.18);color:#d9f0a8;font:600 11.5px/1.6 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:3px}
+.hbtns{position:static;display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;min-height:40px;padding:7px 15px;font:600 14px Inter,sans-serif}
+.hbtn:hover{background:#fff;color:var(--green)}
+.hbtn svg,.ico{width:17px;height:17px;flex:none}
+/* layout */
+main{max-width:1520px;padding:22px max(3vw,16px) 8px}
+.layout{gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:18px}
+.ctitle{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16.5px;color:var(--ink);font-weight:700}
+.ctitle small{font:500 13px Inter,sans-serif;color:var(--muted);margin-left:auto}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#10240f;font:700 13px Inter,sans-serif;flex:none}
+h2{font-size:18px;color:var(--ink);font-weight:700}
+label{font-size:13.5px;color:var(--ink)}
+/* form controls */
+textarea,input,select{border:1px solid #d9d4c4;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:200px;background:#fcfbf7}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(145,193,30,.35)}
+button{border-radius:99px;font:600 15px Inter,sans-serif;padding:10px 20px;transition:background .15s,transform .05s}
+button:active{transform:translateY(1px)}
+#go{background:var(--green);color:#fff;padding:11px 26px;box-shadow:0 2px 0 var(--green-d)}
+#go:hover{background:var(--green-d)}
+button.sec,#userNew{background:#fff;color:var(--green);border:1.5px solid #cfd8cc}
+button.sec:hover,#userNew:hover{border-color:var(--green);background:var(--green-50)}
+#userSave{background:var(--lime);color:#10240f}
+#userSave:hover{background:var(--lime-d)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.user.need{outline:0;border-color:var(--lime);box-shadow:0 0 0 3px rgba(145,193,30,.35),var(--shadow)}
+.user .urow label{margin:0;display:flex;align-items:center;gap:6px}
+#status{font-size:13.5px}
+/* results */
+#out>.card h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}
+.pill{background:var(--green-50);color:var(--green);font:700 11.5px/1.6 Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:2px 10px}
+.big{gap:12px;margin-top:14px}
+.big div{background:#fbfaf5;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:12px;padding:12px 14px}
+.big div:last-child{border-left-color:var(--green);background:var(--green-50)}
+.big b{font-size:clamp(24px,3.4vw,30px);font-weight:700}
+.big span{font-size:12.5px}
+.gmb{border-radius:99px;border:1.5px solid #cfd8cc;padding:7px 14px}
+.gmb:hover{border-color:var(--green);background:var(--green-50)}
+.extra{background:var(--lime-50);border-color:#d3e8a6;border-radius:12px}
+table{font-size:13.5px}
+thead th{background:#f6f4ec;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:nth-child(even) td{background:#fcfbf7}
+summary{color:var(--green)}
+.warn,.hwarn{background:#fff7e8;border-color:#f2d7a1;border-radius:12px}
+.htip{background:var(--lime-50);border-color:#d3e8a6;border-radius:12px}
+.err{border-radius:12px}
+/* map */
+.mapcard .ctitle{margin-bottom:6px}
+#map{border-radius:12px;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.legend span.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:99px;background:#f6f4ec;border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink)}
+.mapctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.mapctl label{margin:0;font-weight:600;color:var(--ink)}
+.mapctl select{width:auto;padding:6px 10px;font-size:14px}
+/* dialogs */
+.hhead{background:linear-gradient(120deg,#046A38,#035a2f);border-bottom:3px solid var(--lime)}
+.hhead h2{font-family:Poppins,Inter,sans-serif}
+.htoc a{border-radius:99px}
+.htoc a:hover{background:var(--green);color:#fff;border-color:var(--green)}
+/* footer */
+.sitefoot{max-width:1520px;margin:0 auto;padding:6px max(3vw,16px) 28px;color:var(--muted);font-size:12px;line-height:1.55}
+.sitefoot .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-bottom:6px;font-weight:600;color:var(--ink);font-size:12.5px}
+.sitefoot .fbar i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime)}
+@media(max-width:600px){header{padding:14px 16px}.card{padding:16px}header h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#046A38"/><path d="M15 49C15 37 30 40 32 31S47 24 48 15" fill="none" stroke="#91C11E" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="49" r="6.5" fill="#fff"/><circle cx="48" cy="15" r="8" fill="#fff"/><circle cx="48" cy="15" r="3.5" fill="#046A38"/></svg><div><h1>Route km-calculator <span class="htag">Depot Ruinerwold</span></h1>
+  <p>Plak een of meer ritlijsten en zie per route direct de kilometers, de route en laadmogelijkheden.</p></div></div>
+  <div class="hbtns">
+    <button class="hbtn" id="helpBtn" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Handleiding</button>
+    <button class="hbtn" id="keyHelpBtn" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M15 8l2 2"/></svg>TomTom-sleutel</button>
+  </div>
+</header>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="hhead"><h2 id="helpTitle">Handleiding Route km-calculator</h2><button class="hclose" id="helpClose" aria-label="Handleiding sluiten">✕</button></div>
+  <nav class="htoc">
+    <a href="#h-start">Snel aan de slag</a><a href="#h-plakken">Ritlijst plakken</a><a href="#h-uitkomst">De uitkomst lezen</a><a href="#h-kaart">Kaart &amp; laadstops</a><a href="#h-gmaps">Google Maps</a><a href="#h-planner">Routeplanner</a><a href="#h-nauwkeurig">Hoe nauwkeurig?</a><a href="#h-problemen">Problemen oplossen</a>
+  </nav>
+  <div class="hbody">
+    <section id="h-start">
+      <h3>Snel aan de slag</h3>
+      <ol class="hsteps">
+        <li><b>Kies je naam</b> bovenaan in de lijst (geen wachtwoord). Staat je naam er niet bij, maak dan je gebruiker aan met <b>＋ Nieuwe gebruiker</b>. Je eigen TomTom-sleutel hoort bij jouw gebruiker.</li>
+        <li><b>Kopieer de ritlijst</b> uit het routesysteem (de stops met RUIAM-nummers). Je mag één route of meerdere routes tegelijk kopiëren.</li>
+        <li><b>Plak</b> alles in het grote tekstvak links.</li>
+        <li>Klik op <b>Bereken km</b>.</li>
+        <li>Lees per route de kilometers af. Op de kaart zie je de route over de wegen.</li>
+      </ol>
+      <p class="htip">💡 Je hoeft niets op te schonen: namen, tijden en nummers mogen gewoon mee. De tool haalt zelf de adressen eruit.</p>
+      <p class="hwarn hidden" id="logNotice">📋 <b>Goed om te weten:</b> de tool houdt een gebruikslogboek bij. Bij elke berekening worden je gekozen naam, datum en tijd, het aantal routes en stops, de routeplanner, het aantal TomTom-verzoeken, de ritnummers en de totale km vastgelegd, plus per route de km (heen, tussen de stops, terug), toegevoegde laadstops, km-correcties, problemen (zoals adressen die niet gevonden worden, alleen met postcodecijfers) en welke functies je gebruikt. Zo zie je ook hoeveel van je gratis TomTom-tegoed je deze maand hebt gebruikt. Adressen en TomTom-sleutels worden <b>niet</b> vastgelegd. Het logboek is alleen bedoeld om te zien of en hoe de tool gebruikt wordt, en wordt na 90 dagen automatisch opgeschoond. Vragen? Stel ze aan Leroy.</p>
+      <p class="htip">👤 Gebruikers worden per browser bewaard. Werk je op een andere computer, maak daar dan opnieuw je gebruiker aan en stel je sleutel in. Op een gedeelde pc: kies altijd je eigen naam, zodat je je eigen sleutel gebruikt.</p>
+    </section>
+
+    <section id="h-plakken">
+      <h3>Ritlijst plakken</h3>
+      <ul>
+        <li><b>Meerdere routes tegelijk:</b> de tool herkent elke route aan het RUIAM-nummer (bijv. <code>RUIAM-261201-<u>7282</u>-…</code>) en maakt per route een eigen blok.</li>
+        <li><b>Volgorde:</b> de tool rekent de stops in de volgorde waarin je ze plakt. Hij verandert de volgorde niet.</li>
+        <li><b>Hub Ruinerwold:</b> staat de hub in je lijst (aan het begin en/of eind), dan telt die mee. Staat hij er niet in, dan wordt hij ook niet meegeteld. De tool voegt nooit zelf iets toe.</li>
+        <li><b>Alleen een deel van de route?</b> Plak dan alleen die stops, bijvoorbeeld vanaf de stop waar de bus nu is.</li>
+        <li><b>Gewone adreslijst</b> (zonder RUIAM) werkt ook, zolang elk adres een postcode heeft, bijv. <code>Keulenstraat 23, 8017KR Zwolle</code>.</li>
+      </ul>
+    </section>
+
+    <section id="h-uitkomst">
+      <h3>De uitkomst lezen</h3>
+      <dl class="hdl">
+        <dt>alleen de stops</dt><dd>km van de eerste tot de laatste stop.</dd>
+        <dt>hub → eerste stop</dt><dd>alleen zichtbaar als de hub bovenaan in je lijst stond.</dd>
+        <dt>laatste stop → hub</dt><dd>alleen zichtbaar als de hub onderaan in je lijst stond.</dd>
+        <dt>totaal</dt><dd>alles bij elkaar, met de rijtijd (zonder stoptijd en zonder file).</dd>
+        <dt>Per stop</dt><dd>klik hierop voor een tabel met km per stop en het lopende totaal.</dd>
+        <dt>Alle routes</dt><dd>plak je meerdere routes, dan staat bovenaan een overzicht met de totalen per route en van de hele dag.</dd>
+      </dl>
+      <p class="hwarn">⚠ <b>Oranje melding "Controleer"</b>: de straatnaam past niet bij de postcode in het routesysteem. De tool rekent met het meest waarschijnlijke adres, maar laat het even nakijken zodat de chauffeur niet bij het verkeerde huis staat.</p>
+    </section>
+
+    <section id="h-kaart">
+      <h3>Kaart &amp; laadstops</h3>
+      <ul>
+        <li><b>Gekleurde stippen en lijn</b> = jouw stops en de route over de wegen. Elke route heeft een eigen kleur. Ga met de muis op een stip staan voor het adres.</li>
+        <li><b>Gele ⚡-bolletjes</b> = alle 185 Fastned-laadstations in Nederland.</li>
+        <li><b>Blauwe ⚡-bolletjes</b> = de Electra-snellaadstations in Nederland. Met onze Electra-laadpas kun je bij Electra én bij Fastned laden.</li>
+        <li>Fastned en Electra houden altijd hun eigen kleur (geel en blauw), ook als ze aan de snelweg liggen. De meeste Fastned-stations liggen op een verzorgingsplaats.</li>
+        <li><b>Alle andere laadpalen</b> staan er alleen op als ze een <b>vaste kabel</b> hebben: je hebt dan geen eigen laadkabel nodig. Dat zijn alle snelladers (CCS/CHAdeMO) en gewone palen met een vaste Type 2-kabel. Palen met alleen een stopcontact (eigen kabel nodig) worden niet getoond.</li>
+        <li>Kleur: <span class="lgd" style="background:#e03131"></span> <b>rood</b> = aan de snelweg (op of bij een verzorgingsplaats of parkeerplaats langs de snelweg), <span class="lgd" style="background:#2f9e44"></span> <b>groen</b> = niet aan de snelweg (in de stad, bij een winkel, enz.).</li>
+        <li>Grootte: hoe groter de stip, hoe sneller de paal. Met <b>Laadsnelheid tonen</b> onder de kaart laat je alleen snelle (50 kW+) of ultrasnelle (150 kW+) palen zien.</li>
+        <li><b>Aan- en uitzetten:</b> rechtsboven op de kaart zet je Fastned, Electra, "aan de snelweg" en "niet aan de snelweg" los aan of uit. Is de kaart smal, klik dan eerst op het <b>lagen-icoon</b> (de gestapelde vierkantjes) rechtsboven.</li>
+        <li><b>Alleen palen voor de Electra-laadpas:</b> de kaart toont alleen openbare laadpalen waar de Electra-laadpas werkt. Tesla Superchargers en privé-palen (bijv. alleen voor klanten of bewoners) worden weggelaten. Electra laat je bij vrijwel alle andere openbare netwerken laden; daar betaal je het tarief van de exploitant.</li>
+        <li>De gegevens van de overige laadpalen komen uit de officiële landelijke laadpuntdata van NDW (DOT-NL), waar exploitanten hun openbare laadpunten verplicht melden. De lijst wordt elke nacht automatisch bijgewerkt. Of een paal aan de snelweg ligt, bepaalt de tool met het Nationaal Wegenbestand van Rijkswaterstaat: binnen 250 meter van een verzorgings- of parkeerplaats langs een rijksweg. Twijfel je of een paal werkt of wat hij kost? Check het in de <b>Electra-app</b>.</li>
+      </ul>
+      <p><b>Laadstop toevoegen:</b></p>
+      <ol class="hsteps">
+        <li>Klik op een ⚡-station of een rode/groene stip. Je ziet de naam en het adres. Bij rode en groene stippen zie je ook het vermogen, de aansluitingen (CCS, CHAdeMO of Type 2 met vaste kabel), het aantal laadpunten en de exploitant.</li>
+        <li>Kies bij <i>Plek in de route</i> waar de laadstop moet komen (aan het begin, na een bepaalde stop of aan het eind). Bij meerdere routes kies je eerst de route.</li>
+        <li>Klik op <b>Toevoegen aan berekening</b>. De route wordt opnieuw berekend en je ziet hoeveel km de <b>omweg</b> kost.</li>
+        <li>Spijt? Klik bij de route op <b>verwijder</b> naast de laadstop.</li>
+      </ol>
+    </section>
+
+    <section id="h-gmaps">
+      <h3>Naar Google Maps</h3>
+      <ul>
+        <li>Klik bij een route op <b>🗺️ Hele route</b>: Google Maps opent met alle stops in de juiste volgorde. Op een telefoon opent meestal de Google Maps-app, zodat de chauffeur kan navigeren.</li>
+        <li><b>Meer dan 10 stops?</b> Google Maps neemt maximaal 10 punten per route. De tool maakt dan automatisch <b>Deel 1, Deel 2, …</b>. Het laatste adres van een deel is het eerste adres van het volgende deel.</li>
+        <li>Op een telefoon in de <i>browser</i> (zonder app) laat Google soms minder stops zien. Gebruik dan de Google Maps-app.</li>
+      </ul>
+    </section>
+
+    <section id="h-planner">
+      <h3>Routeplanner kiezen</h3>
+      <dl class="hdl">
+        <dt>OSRM</dt><dd>gratis, werkt altijd zonder instellen. Standaardkeuze.</dd>
+        <dt>TomTom</dt><dd>vaak iets dichter bij Google Maps. Daarvoor heb je een eigen, gratis TomTom-sleutel nodig. Hoe je die regelt en invult staat precies uitgelegd in <a href="#" class="openKeyHelp">🔑 Handleiding TomTom-sleutel</a>.</dd>
+        <dt>Beide</dt><dd>rekent met TomTom en laat OSRM ter vergelijking zien.</dd>
+      </dl>
+      <p class="hwarn">🔒 Behandel je TomTom-sleutel als een wachtwoord en deel hem met niemand.</p>
+    </section>
+
+    <section id="h-nauwkeurig">
+      <h3>Hoe nauwkeurig is het?</h3>
+      <ul>
+        <li>De tool rekent de <b>kortste snelle route over de weg</b>, zonder file. In onze test zat hij gemiddeld binnen een paar procent van Google Maps.</li>
+        <li>Wat de bus <b>echt</b> rijdt is meestal iets meer: omrijden, keren, laden, wegwerkzaamheden. Reken op <b>±5–10%</b> extra.</li>
+        <li><b>Heen- of terugrit wijkt af?</b> Klik bij dat vak op <b>check Google Maps</b> om te vergelijken. Klopt het niet, klik op <b>aanpassen</b> en vul de echte km in. De tool onthoudt die correctie voor dat postcodegebied (oranje regel <i>gecorrigeerd</i>). Met <b>herstel</b> haal je hem weg.</li>
+      </ul>
+    </section>
+
+    <section id="h-problemen">
+      <h3>Problemen oplossen</h3>
+      <dl class="hdl">
+        <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in Claude of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
+        <dt>Geen rode of groene stippen op de kaart</dt><dd>Onder de kaart staat dan een melding. De lijst met laadpalen wordt elke nacht vernieuwd; lukt het laden even niet, herlaad de pagina dan later. Kijk ook of "aan de snelweg" en "niet aan de snelweg" rechtsboven op de kaart aan staan, en of <b>Laadsnelheid tonen</b> niet op 150 kW+ staat.</dd>
+        <dt>"Adres niet gevonden"</dt><dd>De postcode of het huisnummer klopt niet. Controleer de stop in het routesysteem.</dd>
+        <dt>"Routedienst is druk / niet bereikbaar"</dt><dd>Wacht een minuut en klik opnieuw op <b>Bereken km</b>.</dd>
+        <dt>"TomTom weigert de sleutel"</dt><dd>Kies <b>OSRM</b> om door te werken en meld het bij Leroy.</dd>
+        <dt>Ik zie een oude versie</dt><dd>Druk op <b>Ctrl + F5</b> (op de telefoon: pagina vernieuwen).</dd>
+        <dt>Geen route gevonden</dt><dd>Elke stop moet een postcode hebben (4 cijfers + 2 letters). Heb je de hele stop gekopieerd?</dd>
+      </dl>
+      <p class="htip">🔐 <b>Privacy:</b> klantnamen en ordernummers blijven in jouw browser. Naar de adres- en routediensten gaan alleen adressen en coördinaten. Niets wordt opgeslagen op een server.</p>
+      <p class="hfoot">Vragen of ideeën? Neem contact op met Leroy (depot Ruinerwold).</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="keyhelp" aria-labelledby="keyhelpTitle">
+  <div class="hhead"><h2 id="keyhelpTitle">🔑 Handleiding TomTom-sleutel</h2><button class="hclose" id="keyhelpClose" aria-label="Sleutel-handleiding sluiten">✕</button></div>
+  <nav class="htoc">
+    <a href="#k-waarom">Waarom een sleutel?</a><a href="#k-account">1. Account maken</a><a href="#k-kopie">2. Sleutel kopiëren</a><a href="#k-invullen">3. Invullen in de tool</a><a href="#k-kosten">Kosten &amp; limiet</a><a href="#k-veilig">Veilig gebruik</a><a href="#k-beheer">Wijzigen of verwijderen</a><a href="#k-problemen">Problemen oplossen</a>
+  </nav>
+  <div class="hbody">
+    <section id="k-waarom">
+      <h3>Waarom een eigen sleutel?</h3>
+      <p>De tool kan op twee manieren kilometers berekenen: met <b>OSRM</b> (gratis, geen sleutel nodig) of met <b>TomTom</b>. TomTom zit in onze test dichter bij Google Maps. Om TomTom te gebruiken heb je een <b>API-sleutel</b> nodig: een lange code van letters en cijfers waarmee TomTom weet wie de vraag stelt.</p>
+      <p>Iedereen gebruikt een <b>eigen</b> sleutel. Zo heeft ieder zijn eigen gratis tegoed en heeft niemand last van een ander.</p>
+      <p class="htip">💡 Geen zin in een sleutel? Dat hoeft niet. Kies bij Routeplanner gewoon <b>OSRM</b>; de tool werkt dan ook.</p>
+    </section>
+
+    <section id="k-account">
+      <h3>Stap 1 – Gratis TomTom-account maken <span class="hfoot">(± 3 minuten, eenmalig)</span></h3>
+      <ol class="hsteps">
+        <li>Ga naar <a href="https://my.tomtom.com/" target="_blank" rel="noopener">my.tomtom.com</a>.</li>
+        <li>Kies <b>registreren</b> (Sign up / Register) en vul je gegevens in. Gebruik je <b>werk-e-mailadres</b>.</li>
+        <li>Open de bevestigingsmail van TomTom en klik op de link om je e-mailadres te bevestigen.</li>
+        <li>Log in op <a href="https://my.tomtom.com/" target="_blank" rel="noopener">my.tomtom.com</a>.</li>
+      </ol>
+      <p class="htip">💳 Je hoeft <b>geen creditcard of betaalgegevens</b> in te vullen. Doe dat ook niet: dan kan er nooit iets worden afgeschreven.</p>
+      <p class="hfoot">Had je vroeger een account op developer.tomtom.com? Dat oude portaal is gestopt. Log in op my.tomtom.com met hetzelfde e-mailadres (registreer daar eventueel opnieuw met dat adres).</p>
+    </section>
+
+    <section id="k-kopie">
+      <h3>Stap 2 – Je sleutel kopiëren</h3>
+      <ol class="hsteps">
+        <li>Ga in MyTomTom naar <b>API &amp; SDK Keys</b>, of open direct <a href="https://my.tomtom.com/keys" target="_blank" rel="noopener">my.tomtom.com/keys</a>.</li>
+        <li>TomTom heeft al een sleutel voor je gemaakt met de naam <b>My first API key</b>. Klik erop.</li>
+        <li>Controleer bij de producten van de sleutel dat <b>Routing API</b> erbij staat.</li>
+        <li><b>Kopieer</b> de sleutel (met de kopieerknop of door erop te klikken). In het scherm zie je hem soms afgekort; gekopieerd wordt wel de hele sleutel.</li>
+      </ol>
+      <p class="hwarn">🏢 Zie je geen <b>API &amp; SDK Keys</b>, of vraagt MyTomTom om toegang tot een "project"? Dan zit je in een bedrijfsaccount. Vraag dan de beheerder om toegang tot een project met de Routing API, of maak een eigen gratis account aan zoals bij stap 1.</p>
+    </section>
+
+    <section id="k-invullen">
+      <h3>Stap 3 – Sleutel invullen in de tool</h3>
+      <ol class="hsteps">
+        <li>Kies bovenaan bij <b>👤 Gebruiker</b> <b>je eigen naam</b>. De sleutel wordt aan die naam gekoppeld.</li>
+        <li>Kies bij <b>Routeplanner</b> voor <b>TomTom</b> (of <b>Beide</b>).</li>
+        <li>Er verschijnt een vak <b>TomTom API-sleutel</b>. Plak je sleutel erin (<span class="hcode">Ctrl</span> + <span class="hcode">V</span>).</li>
+        <li>Klik ergens naast het vak of druk op <span class="hcode">Tab</span>. Het vak verdwijnt en je ziet: <b>✅ TomTom-sleutel van [jouw naam] is ingesteld.</b></li>
+        <li>Test het: plak een ritlijst en klik op <b>Bereken km</b>. Bovenaan de uitkomst staat dan TomTom.</li>
+      </ol>
+      <p class="htip">💡 De sleutel wordt alleen bewaard <b>in deze browser op deze computer</b>, niet op de website. Werk je ook op een andere computer of je telefoon? Herhaal daar stap 3.</p>
+    </section>
+
+    <section id="k-kosten">
+      <h3>Kosten &amp; limiet</h3>
+      <dl class="hdl">
+        <dt>Prijs</dt><dd>Gratis. Zonder betaalgegevens kan TomTom niets afschrijven.</dd>
+        <dt>Gratis tegoed</dt><dd><b>20.000 routeberekeningen per maand</b> per account (Routing API, stand december 2026).</dd>
+        <dt>Verbruik per klik</dt><dd>Eén berekende route = één verzoek. Plak je 7 routes, dan kost dat 7 verzoeken. Een laadstop toevoegen of verwijderen rekent die route opnieuw uit (weer één verzoek).</dd>
+        <dt>Wat is dat in de praktijk?</dt><dd>Zelfs 300 routes per dag is ruim binnen het tegoed.</dd>
+        <dt>Verbruik bekijken</dt><dd>In MyTomTom onder <b>Analytics</b> zie je hoeveel van je gratis tegoed je hebt gebruikt.</dd>
+        <dt>Tegoed op?</dt><dd>Dan weigert TomTom tot de volgende maand (fout 429). Kies in de tussentijd <b>OSRM</b>.</dd>
+      </dl>
+    </section>
+
+    <section id="k-veilig">
+      <h3>Veilig gebruik</h3>
+      <ul>
+        <li>Behandel je sleutel als een <b>wachtwoord</b>. Deel hem niet via mail, Teams, WhatsApp of een chat (ook niet met een AI-assistent).</li>
+        <li>Gebruik alleen je <b>eigen</b> sleutel en kies in de tool altijd <b>je eigen naam</b>, zeker op een gedeelde computer.</li>
+        <li>Plak de sleutel alleen in het sleutelvak van deze tool, nergens anders.</li>
+      </ul>
+      <p class="hwarn">⚠️ <b>Sleutel per ongeluk gedeeld?</b> Maak hem ongeldig door hem te vernieuwen: ga naar <a href="https://my.tomtom.com/keys" target="_blank" rel="noopener">my.tomtom.com/keys</a> → klik bij je sleutel op de <b>drie puntjes ⋯</b> → <b>Rotate key</b> → <b>Next</b> → kies <b>Immediately</b> → <b>Rotate</b>. Je krijgt direct een nieuwe sleutel; de oude werkt niet meer (dit kun je niet terugdraaien). Vul daarna de nieuwe sleutel in de tool in (zie hieronder).</p>
+    </section>
+
+    <section id="k-beheer">
+      <h3>Sleutel wijzigen of verwijderen</h3>
+      <ul>
+        <li><b>Wijzigen</b> (bijv. na vernieuwen): kies je naam, klik achter "✅ TomTom-sleutel … is ingesteld" op <b>wijzigen</b>, plak de nieuwe sleutel en druk op <span class="hcode">Tab</span>.</li>
+        <li><b>Verwijderen</b> van deze computer: klik op <b>sleutel verwijderen</b>. De tool rekent dan weer met OSRM.</li>
+        <li>Stop je met de tool? Verwijder de sleutel uit de tool én verwijder of vernieuw hem in MyTomTom.</li>
+      </ul>
+    </section>
+
+    <section id="k-problemen">
+      <h3>Problemen oplossen</h3>
+      <dl class="hdl">
+        <dt>"Vul eerst je TomTom API-sleutel in"</dt><dd>Voor de gekozen naam staat in deze browser nog geen sleutel. Controleer of je <b>je eigen naam</b> hebt gekozen en doe stap 3.</dd>
+        <dt>"TomTom weigert de sleutel (fout 401 of 403)"</dt><dd>De sleutel klopt niet. Kopieer hem opnieuw uit MyTomTom (let op spaties ervoor of erachter), controleer dat <b>Routing API</b> bij de sleutel aanstaat, en of de sleutel niet net vernieuwd is.</dd>
+        <dt>"TomTom-limiet bereikt (fout 429)"</dt><dd>Je maandtegoed is op, of er gingen te veel verzoeken tegelijk. Wacht een minuut en probeer opnieuw, of kies <b>OSRM</b>. Kijk in MyTomTom bij <b>Analytics</b>.</dd>
+        <dt>Vak voor de sleutel is weg</dt><dd>Dan is er al een sleutel ingesteld. Klik op <b>wijzigen</b> om een andere in te vullen.</dd>
+        <dt>Sleutel weg na een tijdje</dt><dd>Je browsergeschiedenis/sitegegevens zijn gewist, of je werkt in een privévenster. Vul de sleutel opnieuw in.</dd>
+      </dl>
+      <p class="hfoot">Kom je er niet uit? Vraag het Leroy (depot Ruinerwold). Stuur nooit je sleutel mee; een schermafbeelding van de foutmelding is genoeg.</p>
+    </section>
+  </div>
+</dialog>
+
+
+<main>
+<div class="layout">
+<div class="col">
+  <section class="card user" id="userCard">
+    <h2 class="ctitle"><span class="step">1</span>Wie ben je?</h2>
+    <div class="urow">
+      <label for="userSel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Gebruiker</label>
+      <select id="userSel"></select>
+      <button class="sec" id="userNew" type="button">＋ Nieuwe gebruiker</button>
+      <button class="link" id="userDel" type="button">verwijderen</button>
+    </div>
+    <div id="userAdd" class="urow hidden">
+      <input id="userName" maxlength="40" placeholder="Je naam, bijv. Jan de Vries" autocomplete="off">
+      <button id="userSave" type="button">Opslaan</button>
+      <button class="link" id="userCancel" type="button">annuleren</button>
+    </div>
+    <p class="foot" id="userHint" style="margin:6px 0 0">Elke gebruiker heeft een eigen TomTom-sleutel en instellingen. Geen wachtwoord nodig.</p>
+  </section>
+  <section class="card">
+    <h2 class="ctitle"><span class="step">2</span>Ritlijst plakken</h2>
+    <textarea id="paste" placeholder="Plak hier de ritlijst(en) uit het routesysteem."></textarea>
+    <p class="foot" style="margin:8px 0 0">Er wordt alleen gerekend met de stops die je plakt, in de geplakte volgorde.</p>
+  </section>
+  <section class="card">
+    <h2 class="ctitle"><span class="step">3</span>Routeplanner kiezen en berekenen</h2>
+    <div class="eng">
+      <label for="engine">Routeplanner</label>
+      <select id="engine">
+        <option value="osrm">OSRM (gratis, geen sleutel nodig)</option>
+        <option value="tomtom">TomTom (sleutel nodig)</option>
+        <option value="both">Beide – TomTom en OSRM vergelijken</option>
+      </select>
+      <p id="keySet" class="foot hidden" style="margin:6px 0 0">✅ TomTom-sleutel van <b id="keyOwner"></b> is ingesteld. <button class="link" id="keyChange" type="button">wijzigen</button> · <button class="link" id="keyDel" type="button">sleutel verwijderen</button></p>
+      <div id="keyRow" class="hidden">
+        <label for="ttkey">TomTom API-sleutel</label>
+        <input id="ttkey" type="password" autocomplete="off" placeholder="plak hier je sleutel van my.tomtom.com">
+        <p class="foot" style="margin:4px 0 0">De sleutel hoort bij de gekozen gebruiker en wordt alleen in deze browser bewaard, niet op de website. <button class="link openKeyHelp" type="button">Hoe kom ik aan een sleutel?</button></p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="go">Bereken km</button>
+      <button id="clear" class="sec">Leegmaken</button>
+    </div>
+    <div id="status"></div>
+  </section>
+  <div id="out"></div>
+</div>
+<section class="card mapcard">
+  <h2 class="ctitle">Kaart &amp; laadpalen <small>Electra-laadpas</small></h2>
+  <div class="legend">
+    <span class="chip"><span class="lgd fn">⚡</span>Fastned</span>
+    <span class="chip"><span class="lgd el">⚡</span>Electra</span>
+    <span class="chip"><span class="lgd" style="background:#e03131"></span>Aan de snelweg</span>
+    <span class="chip"><span class="lgd" style="background:#2f9e44"></span>Niet aan de snelweg</span>
+  </div>
+  <p class="foot" style="margin:6px 0 0">Alleen openbare palen met een <b>vaste kabel</b> waar de Electra-laadpas werkt. Hoe groter de stip, hoe sneller de paal. Klik op een laadpunt voor adres en vermogen, en om het als laadstop toe te voegen.</p>
+  <div id="map"></div>
+  <div class="mapctl"><label for="minKw">Laadsnelheid tonen</label> <select id="minKw"><option value="0">alle palen met vaste kabel</option><option value="50">snel, 50 kW of meer</option><option value="150">ultrasnel, 150 kW of meer</option></select></div>
+  <p class="foot" id="mapInfo" style="margin:8px 0 0"></p>
+  <p class="foot" id="osmInfo" style="margin:4px 0 0"></p>
+</section>
+</div>
+
+</main>
+<footer class="sitefoot"><div class="fbar"><i></i>Route km-calculator · intern hulpmiddel voor HelloFresh depot Ruinerwold</div>
+  <p>Adressen: PDOK (BAG). Laadstations: officiële Fastned-locatielijst (185, peildatum 1-12-2026) en Electra-stationskaart (24, peildatum 12-12-2026); coördinaten van fastnedcharging.com, Open Charge Map (CC BY 4.0) en Rijkswaterstaat-hectometerpalen (PDOK). Nieuwe Fastned-stations uit OpenStreetMap (© OpenStreetMap-bijdragers). Overige laadpalen: NDW DOT-NL; snelwegen: Nationaal Wegenbestand (Rijkswaterstaat/PDOK). Afstanden: OSRM / OpenStreetMap of TomTom Routing API (auto, zonder live verkeer). Indicatief, ±5–10% voor een bus. Alleen adressen worden naar deze diensten gestuurd, geen namen.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PDOK='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+const OSRM='https://router.project-osrm.org';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=(m,d=2)=>(m/1000).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=s=>{const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)} u ${String(m%60).padStart(2,'0')}`:`${m} min`};
+const status=t=>$('status').textContent=t;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
+
+// ---- uitlezen ----
+function stopNumber(d){
+  if(!d) return '';
+  if(d.length<=3) return String(+d);
+  for(const k of [3,2,1]){const x=d.slice(-k);if(d.slice(0,-k).endsWith(x.padStart(4,'0'))) return String(+x)}
+  return String(+d.slice(-2));
+}
+function splitAddr(raw){
+  const a=raw.replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').replace(/[\s,]+$/,'').trim();
+  const m=a.match(/^(.*?)\s+(\d{1,5})\s*([A-Za-z])?\s*(?:[-\/]\s*([A-Za-z0-9]{1,6}))?$/);
+  if(!m) return null;
+  let [,street,nr,letter='',add='']=m;
+  if(!letter&&/^[A-Za-z]$/.test(add)){letter=add;add=''}
+  return {street:street.trim(),nr,letter:letter.toUpperCase(),add};
+}
+const PC=/(\d{4})\s?([A-Za-z]{2})(?![A-Za-z])/;
+function parseRuiam(text){
+  const ms=[...text.matchAll(/RUIAM-(\d{6})-(\d{2,6})-([A-Z]{0,3}\d+)/g)],out=[];
+  ms.forEach((m,i)=>{
+    const head=i===0?text.slice(0,m.index):text.slice(ms[i-1].index+ms[i-1][0].length,m.index);
+    const tail=text.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:text.length);
+    const nm=head.replace(/\s+$/,'').match(/(\d+)\s*:\s*([^:\n]*)$/);
+    const st=tail.match(/^\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]*?)\s*\n/);
+    const body=st?tail.slice(st[0].length):tail;
+    const pc=body.match(PC);if(!pc) return;
+    const a=splitAddr(body.slice(0,pc.index));if(!a) return;
+    const cm=body.slice(pc.index+pc[0].length).match(/^\s*([^,]*?)\s*,\s*NL/);
+    out.push({route:m[2],ymd:m[1],num:nm?stopNumber(nm[1]):'',...a,pc:(pc[1]+pc[2]).toUpperCase(),
+      city:cm?cm[1].replace(/\s+/g,' ').trim():'',hub:m[3]==='9999'||/^hub\b/i.test(nm?nm[2]:'')});
+  });
+  return out;
+}
+function parsePlain(text){
+  const out=[];
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim().replace(/^\d+[.)]\s+/,''),pc=line.match(PC);if(!pc) continue;
+    const a=splitAddr(line.slice(0,pc.index));if(!a||/^\d+$/.test(a.street)) continue;
+    out.push({route:'lijst',num:String(out.length+1),...a,pc:(pc[1]+pc[2]).toUpperCase(),
+      city:((line.slice(pc.index+pc[0].length).match(/^\s*,?\s*([^,]*)/)||[])[1]||'').trim(),hub:false});
+  }
+  return out;
+}
+function buildRoutes(text){
+  let s=parseRuiam(text);if(!s.length) s=parsePlain(text);
+  const by=new Map();for(const x of s){if(!by.has(x.route)) by.set(x.route,[]);by.get(x.route).push(x)}
+  const ymd=l=>{const d=(l.find(x=>x.ymd)||{}).ymd;return d?`20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}`:''};
+  return [...by].map(([nr,l])=>({nr,datum:ymd(l),all:l,stops:l.filter(x=>!x.hub)}));
+}
+
+// ---- adressen ----
+async function pdok(q){
+  let r;
+  try{r=await fetch(`${PDOK}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=weergavenaam,centroide_ll,straatnaam,postcode`)}
+  catch{throw new Error('Geen verbinding met de adresdienst. Open je de tool in het voorbeeldvenster van Claude? Dat venster mag niet op internet. Download index.html en open het in Chrome/Edge, of zet het op Netlify.')}
+  if(!r.ok) throw new Error('Adresdienst gaf fout '+r.status);
+  const d=(await r.json()).response.docs[0];if(!d) return null;
+  const [lon,lat]=d.centroide_ll.match(/POINT\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
+  return {lon,lat,found:d.weergavenaam,street:d.straatnaam,pc:d.postcode};
+}
+const same=(a,b)=>{const x=norm(a),y=norm(b);return !x||!y||x===y||x.includes(y)||y.includes(x)||x.slice(0,6)===y.slice(0,6)};
+async function geocode(s){
+  const base=`postcode:${s.pc} AND huisnummer:${s.nr}`;
+  let g=(s.letter&&await pdok(`${base} AND huisletter:${s.letter}`))||await pdok(base),warn='';
+  if(g&&!same(g.street,s.street)){
+    const alt=await pdok(`${s.street} ${s.nr}${s.letter} ${s.city}`);
+    if(alt&&same(alt.street,s.street)){warn=`postcode ${s.pc} hoort bij ${g.found}; gerekend met ${alt.found}`;g=alt}
+    else warn=`straat klopt niet met postcode, gevonden: ${g.found}`;
+  }
+  if(!g) g=await pdok(`${s.street} ${s.nr}${s.letter} ${s.city}`);
+  return g?{...g,warn}:null;
+}
+async function geocodeAll(list,label){
+  const res=[];let done=0;const q=list.map((_,i)=>i);
+  await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();res[i]=await geocode(list[i]);status(`${label}: adressen ${++done}/${list.length}`)}}));
+  return res;
+}
+
+// ---- route ----
+async function osrm(coords){
+  for(let t=0;t<3;t++){
+    try{
+      const r=await fetch(`${OSRM}/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+      if(r.status===429||r.status>=500) throw new Error('druk ('+r.status+')');
+      const j=await r.json();if(j.code!=='Ok') throw new Error(j.message||j.code);
+      return j.routes[0];
+    }catch(e){if(t===2) throw new Error('Routedienst niet bereikbaar: '+e.message);await new Promise(z=>setTimeout(z,1500*(t+1)))}
+  }
+}
+const TT='https://api.tomtom.com/routing/1/calculateRoute/';
+let ttCalls=0;
+async function tomtom(pts){
+  const key=$('ttkey').value.trim();
+  if(!key) throw new Error('Vul eerst je TomTom API-sleutel in (bij Routeplanner).');
+  const locs=pts.map(p=>`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`).join(':');
+  let last=0;
+  for(let t=0;t<3;t++){
+    let r;
+    try{r=await fetch(`${TT}${locs}/json?key=${encodeURIComponent(key)}&travelMode=car&routeType=fastest&traffic=false&routeRepresentation=polyline&computeTravelTimeFor=none`)}
+    catch{if(t===2) throw new Error('TomTom niet bereikbaar. Controleer je internetverbinding.');await new Promise(z=>setTimeout(z,1500));continue}
+    ttCalls++; // elk antwoord van TomTom telt als verzoek (ook foutmeldingen), voor het verbruik in het logboek
+    if(r.status===403||r.status===401) throw new Error('TomTom weigert de sleutel (fout '+r.status+'). Controleer of de sleutel klopt en of de Routing API aanstaat. Zie 🔑 TomTom-sleutel.');
+    if(r.status===429||r.status>=500){last=r.status;await new Promise(z=>setTimeout(z,1500*(t+1)));continue}
+    const j=await r.json();
+    if(!j.routes||!j.routes[0]) throw new Error('TomTom gaf geen route: '+(j.error?.description||j.detailedError?.message||r.status));
+    const rt=j.routes[0];
+    return {distance:rt.summary.lengthInMeters,duration:rt.summary.travelTimeInSeconds,
+      legs:rt.legs.map(l=>({distance:l.summary.lengthInMeters,duration:l.summary.travelTimeInSeconds})),
+      geom:rt.legs.flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]))};
+  }
+  if(last===429) throw new Error('TomTom-limiet bereikt (fout 429): je maandtegoed is op of er gingen te veel verzoeken tegelijk. Probeer het over een minuut opnieuw of kies OSRM. Zie 🔑 TomTom-sleutel.');
+  throw new Error('TomTom is druk. Probeer het zo opnieuw.');
+}
+const osrmPts=pts=>osrm(pts.map(p=>`${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';'));
+async function calc(r){
+  const label=`Route ${r.nr}`;
+  const list=r.all;
+  if(!list.length) throw new Error('Geen stops gevonden (alleen hub-regels).');
+  const geo=await geocodeAll(list,label);
+  const miss=list.filter((_,i)=>!geo[i]);
+  r.probs=miss.map(s=>({type:'adres niet gevonden',pc4:s.pc.slice(0,4)}));
+  if(miss.length) throw new Error('Adres niet gevonden: '+miss.map(s=>`${s.street} ${s.nr}${s.letter} (${s.pc})`).join('; '));
+  const base=list.map((s,i)=>({...geo[i],isHub:s.hub,label:s.hub?'Hub':(s.num||String(i+1)),text:`${s.street} ${s.nr}${s.letter}${s.add?'-'+s.add:''}, ${s.city}`}));
+  const ex=r.extra||[], pts=[];
+  for(let i=-1;i<base.length;i++){if(i>=0) pts.push(base[i]);ex.filter(e=>e.after===i).forEach(e=>pts.push({lat:e.ch.lat,lon:e.ch.lon,label:'⚡',text:e.ch.name,isCharger:true}))}
+  if(pts.length<2) throw new Error('Te weinig adressen om een afstand te berekenen.');
+  const heen=pts[0].isHub&&pts.length>2, hub=pts[pts.length-1].isHub&&pts.length>2;
+  status(`${label}: km berekenen…`);
+  const eng=$('engine').value;
+  const rt=eng==='osrm'?await osrmPts(pts):await tomtom(pts);
+  let alt=null;
+  if(eng==='both'){try{const o=await osrmPts(pts);alt={total:o.distance}}catch(e){alt={err:e.message}}}
+  r.base=r.base||{};const ek=eng==='osrm'?'osrm':'tomtom';if(!ex.length) r.base[ek]=rt.distance;
+  const legs=rt.legs,z={distance:0,duration:0};
+  const hubLeg=hub?legs[legs.length-1]:z, outLeg=heen?legs[0]:z;
+  const geom=rt.geom||(rt.geometry&&rt.geometry.coordinates?rt.geometry.coordinates.map(c=>[c[1],c[0]]):null);
+  return {pts,legs,geom,total:rt.distance,totalT:rt.duration,pc4First:(r.stops[0]||r.all[0]).pc.slice(0,4),pc4Last:(r.stops[r.stops.length-1]||r.all[0]).pc.slice(0,4),
+    outD:outLeg.distance,outT:outLeg.duration,heen,
+    stopsD:rt.distance-hubLeg.distance-outLeg.distance,stopsT:rt.duration-hubLeg.duration-outLeg.duration,
+    hubD:hubLeg.distance,hubT:hubLeg.duration,hasHub:!!hub,eng:ek,alt,baseD:ex.length?r.base[ek]:null};
+}
+function card(r){
+  if(r.err) return `<section class="card"><h2>Route ${esc(r.nr)}</h2><div class="err">⚠ ${esc(r.err)}</div></section>`;
+  if(!r.res) return `<section class="card"><h2>Route ${esc(r.nr)} · ${r.stops.length} stops</h2><p class="foot">Bezig met berekenen…</p></section>`;
+  const x=r.res,v=view(x);let cum=0;
+  const last=x.pts.length-1;
+  const rows=x.pts.map((p,i)=>{let d=i?x.legs[i-1].distance:0;
+    if(i===1&&x.heen) d+=v.cOut; if(i===last&&x.hasHub) d+=v.cHub; cum+=d;
+    return `<tr><td>${esc(p.label)}</td><td>${esc(p.text)}${p.warn?' ⚠':''}</td><td class="n">${i?km(d):'–'}</td><td class="n">${km(cum)}</td></tr>`}).join('');
+  const w=x.pts.filter(p=>p.warn);
+  const engName=x.eng==='tomtom'?'TomTom':'OSRM';
+  const altLine=x.alt?(x.alt.err?`<p class="foot">OSRM ter vergelijking: niet gelukt (${esc(x.alt.err)})</p>`:
+    `<p class="cmp">Ter vergelijking: OSRM <b>${km(x.alt.total,1)} km</b> (${(x.alt.total>=x.total?'+':'−')}${km(Math.abs(x.alt.total-x.total),1)} km t.o.v. TomTom, zonder correcties)</p>`):'';
+  return `<section class="card"><h2>Route ${esc(r.nr)} · ${r.stops.length} stops <span class="pill">${engName}</span></h2>
+    <div class="big">
+      ${x.heen?legBox(r,'heen','hub → eerste stop',v.out,v.cOut,x.outT,x.pts[0],x.pts[1],x.pc4First):''}
+      <div><b>${km(x.stopsD,1)} km</b><span>alleen de stops${(r.extra||[]).length?' (incl. laadstop)':''} · ${dur(x.stopsT)}</span></div>
+      ${x.hasHub?legBox(r,'terug','laatste stop → hub',v.hub,v.cHub,x.hubT,x.pts[last-1],x.pts[last],x.pc4Last):''}
+      ${x.heen||x.hasHub?`<div><b>${km(v.total,1)} km</b><span>totaal · ${dur(x.totalT)}${v.cOut||v.cHub?' · incl. correctie':''}</span></div>`:''}
+    </div>
+    ${gmapsRow(x)}
+    ${altLine}
+    ${(r.extra||[]).map((e,k)=>`<div class="extra"><span>⚡ <b>${esc(e.ch.name)}</b> · ${esc(posLabel(r,e.after))}</span><button class="link" data-rmx="${k}" data-i="${routes.indexOf(r)}">verwijder</button></div>`).join('')}
+    ${x.baseD!=null?`<p class="cmp">Omweg door laadstop${(r.extra||[]).length>1?'s':''}: <b>${x.total>=x.baseD?'+':'−'}${km(Math.abs(x.total-x.baseD),1)} km</b> (zonder laadstop ${km(x.baseD,1)} km)</p>`:''}
+    ${w.length?`<div class="warn"><b>Controleer:</b><br>${w.map(p=>`Stop ${esc(p.label)}: ${esc(p.warn)}`).join('<br>')}</div>`:''}
+    <details><summary>Per stop</summary><table><thead><tr><th>Stop</th><th>Adres</th><th class="n">km</th><th class="n">totaal</th></tr></thead><tbody>${rows}</tbody></table></details>
+  </section>`;
+}
+let routes=[];
+// Google Maps: max 10 punten per link (start + 8 tussenstops + eind)
+function gmapsRow(x){
+  const pts=x.pts;if(!pts||pts.length<2) return '';
+  const q=p=>encodeURIComponent(p.isCharger?`${p.lat.toFixed(6)},${p.lon.toFixed(6)}`:(p.found||p.text));
+  const parts=[];for(let i=0;i<pts.length-1;i+=9) parts.push(pts.slice(i,i+10));
+  const link=seg=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${q(seg[0])}&destination=${q(seg[seg.length-1])}`+
+    (seg.length>2?`&waypoints=${seg.slice(1,-1).map(q).join('%7C')}`:'');
+  const lbl=seg=>`${seg[0].label}–${seg[seg.length-1].label}`;
+  return `<div class="gm"><span class="gmt">Open in Google Maps${parts.length>1?` (${parts.length} delen, max. 10 punten per deel)`:''}:</span>
+    ${parts.map((seg,k)=>`<a class="gmb" href="${link(seg)}" target="_blank" rel="noopener">🗺️ ${parts.length>1?`Deel ${k+1} · stop ${esc(lbl(seg))}`:'Hele route'}</a>`).join('')}</div>`;
+}
+const corrGet=(k)=>{try{return +(localStorage.getItem('corr:'+k)||0)}catch{return 0}};
+const corrSet=(k,v)=>{try{v?localStorage.setItem('corr:'+k,String(Math.round(v))):localStorage.removeItem('corr:'+k)}catch{}};
+function view(x){
+  const cOut=x.heen?corrGet(x.eng+':heen:'+x.pc4First):0, cHub=x.hasHub?corrGet(x.eng+':terug:'+x.pc4Last):0;
+  return {cOut,cHub,out:x.outD+cOut,hub:x.hubD+cHub,total:x.total+cOut+cHub};
+}
+function legBox(r,dir,label,val,corr,t,a,b,pc4){
+  const i=routes.indexOf(r);
+  const g=`https://www.google.com/maps/dir/?api=1&origin=${a.lat.toFixed(6)},${a.lon.toFixed(6)}&destination=${b.lat.toFixed(6)},${b.lon.toFixed(6)}&travelmode=driving`;
+  return `<div><b>${km(val,1)} km</b><span>${label} · ${dur(t)}</span>
+    ${corr?`<span class="corr">gecorrigeerd ${corr>0?'+':'−'}${km(Math.abs(corr),1)} km (postcodegebied ${esc(pc4)})</span>`:''}
+    <span class="legact"><a href="${g}" target="_blank" rel="noopener">check Google Maps</a> · <button class="link" data-fix="${dir}" data-i="${i}">aanpassen</button>${corr?` · <button class="link" data-reset="${dir}" data-i="${i}">herstel</button>`:''}</span>
+    <span class="fix hidden" id="fix-${dir}-${i}"><input type="number" step="0.1" inputmode="decimal" placeholder="echte km" data-fixin="${dir}" data-i="${i}"> <button class="small" data-save="${dir}" data-i="${i}">Opslaan</button></span>
+  </div>`;
+}
+function render(){
+  const ok=routes.filter(r=>r.res);
+  let html=routes.map(card).join('');
+  if(ok.length>1) html=`<section class="card"><h2>Alle routes</h2><table><thead><tr><th>Route</th><th class="n">stops</th><th class="n">heenrit</th><th class="n">km stops</th><th class="n">km naar hub</th><th class="n">totaal</th>${ok.some(r=>r.res.alt&&!r.res.alt.err)?'<th class="n">OSRM</th>':''}</tr></thead><tbody>`+
+    ok.map(r=>{const v=view(r.res);return `<tr><td>${esc(r.nr)}</td><td class="n">${r.stops.length}</td><td class="n">${km(v.out,1)}</td><td class="n">${km(r.res.stopsD,1)}</td><td class="n">${km(v.hub,1)}</td><td class="n">${km(v.total,1)}</td>${ok.some(r=>r.res.alt&&!r.res.alt.err)?`<td class="n">${r.res.alt&&!r.res.alt.err?km(r.res.alt.total,1):'–'}</td>`:''}</tr>`}).join('')+
+    `<tr class="tot"><td>Totaal</td><td class="n">${ok.reduce((s,r)=>s+r.stops.length,0)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).out,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+r.res.stopsD,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).hub,0),1)}</td><td class="n">${km(ok.reduce((s,r)=>s+view(r.res).total,0),1)}</td>${ok.some(r=>r.res.alt&&!r.res.alt.err)?`<td class="n">${km(ok.reduce((s,r)=>s+(r.res.alt&&!r.res.alt.err?r.res.alt.total:0),0),1)}</td>`:''}</tr></tbody></table></section>`+html;
+  $('out').innerHTML=html;
+}
+// ---- gebruikslogboek (Google Sheet via Apps Script) ----
+// Plak hier de Web-app-URL van het Apps Script. Leeg = er wordt niets gelogd.
+const LOG_URL='https://script.google.com/macros/s/AKfycbx-Q1DguDFcabSmlE0e49TQqVtEnnYX5osN7xxFA_usaHCu65Ym6S3AuJ-uLpG3e-qu2w/exec';
+if(LOG_URL) document.getElementById('logNotice').classList.remove('hidden');
+function post(o){
+  if(!LOG_URL) return;
+  try{fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({v:3,gebruiker:user||'(geen naam)',...o})}).catch(()=>{})}catch{}
+}
+const r1=m=>Math.round((m||0)/100)/10;
+function routeInfo(r){
+  const x=r.res,v=view(x),ex=r.extra||[];
+  return {nr:r.nr,datum:r.datum||'',stops:r.stops.length,km:r1(v.total),heen:r1(v.out),tussen:r1(x.stopsD),terug:r1(v.hub),
+    eng:x.eng,osrm:x.alt&&!x.alt.err?r1(x.alt.total):'',laadstops:ex.length,omweg:x.baseD!=null?r1(x.total-x.baseD):0,
+    corr:(v.cOut||v.cHub)?1:0,pc4:x.pc4First||''};
+}
+function logUse(soort,list){
+  if(!LOG_URL||!user) return;
+  try{
+    const ok=list.filter(r=>r.res);
+    const tt=ttCalls;ttCalls=0;
+    if(soort==='herberekenen'&&!tt) return;
+    const probs=[];
+    list.forEach(r=>{
+      (r.probs||[]).forEach(p=>probs.push({...p,route:r.nr}));
+      if(r.err&&!(r.probs||[]).length) probs.push({type:/TomTom/.test(r.err)?(r.err.match(/fout \d+/)?.[0]?'TomTom '+r.err.match(/fout \d+/)[0]:'TomTom'):'berekening mislukt',route:r.nr,pc4:''});
+      if(r.res) r.res.pts.filter(p=>p.warn).forEach(()=>probs.push({type:'adres benaderd',route:r.nr,pc4:''}));
+    });
+    post({soort,tt,ritten:list.map(r=>r.nr).join(', '),
+      routes:list.length,berekend:ok.length,
+      stops:list.reduce((n,r)=>n+((r.all||[]).length),0),
+      routeplanner:$('engine').value,
+      km:Math.round(ok.reduce((n,r)=>n+(r.res.total||0),0)/100)/10,
+      routeDetails:soort==='berekenen'?ok.map(routeInfo):[],problemen:probs});
+  }catch{}
+}
+const logFunctie=naam=>post({soort:'functie',functie:naam});
+$('go').addEventListener('click',async()=>{
+  routes=buildRoutes($('paste').value);
+  if(!routes.length){$('out').innerHTML='';status('Geen adressen gevonden. Elk adres moet een postcode hebben (bijv. 8017KR).');return}
+  $('go').disabled=true;
+  for(const r of routes){r.extra=[];try{r.res=await calc(r)}catch(e){r.err=e.message}render()}
+  drawStops(true);
+  status(`Klaar: ${routes.filter(r=>r.res).length} van ${routes.length} route(s) berekend.`);
+  $('go').disabled=false;
+  logUse('berekenen',routes);
+});
+$('out').addEventListener('click',e=>{const a=e.target.closest('a');if(!a) return;
+  if(a.classList.contains('gmb')) logFunctie('Google Maps – hele route');
+  else if(/check Google Maps/.test(a.textContent)) logFunctie('Google Maps – check heen/terug');});
+$('out').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b) return;const r=routes[b.dataset.i];if(!r||!r.res) return;
+  if(b.dataset.rmx!==undefined){const [e]=r.extra.splice(+b.dataset.rmx,1);await recalc(r);logLaad('verwijderd',r,e&&e.ch);return}
+  const dir=b.dataset.fix||b.dataset.save||b.dataset.reset;if(!dir) return;
+  const key=r.res.eng+':'+(dir==='heen'?'heen:'+r.res.pc4First:'terug:'+r.res.pc4Last);
+  if(b.dataset.fix){$(`fix-${dir}-${b.dataset.i}`).classList.toggle('hidden');return}
+  if(b.dataset.reset){corrSet(key,0);render();post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(dir==='heen'?r.res.outD:r.res.hubD),echt:'herstel'});return}
+  const val=parseFloat(String(document.querySelector(`[data-fixin="${dir}"][data-i="${b.dataset.i}"]`).value).replace(',','.'));
+  if(!(val>0)){status('Vul de echte km in, bijv. 57,9.');return}
+  const raw=dir==='heen'?r.res.outD:r.res.hubD;
+  corrSet(key,val*1000-raw);render();
+  post({soort:'correctie',route:r.nr,richting:dir,routeplanner:r.res.eng,pc4:key.split(':')[2],berekend:r1(raw),echt:Math.round(val*10)/10});
+  status(`Correctie opgeslagen voor postcodegebied ${key.split(':')[2]}. Die wordt voortaan automatisch toegepast.`);
+});
+// Sleutel via link: ...#tomtom=SLEUTEL  -> eenmalig opslaan in deze browser en uit de adresbalk halen
+// ---- gebruikers (profielen per browser, zonder wachtwoord) ----
+const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null||v===''?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const TEAM=['Leroy','Sander','Annouk','Jeroen','Pieter','Sanne'];
+let users=[];try{users=JSON.parse(LS.get('rc:users')||'[]')}catch{users=[]}
+users=[...TEAM,...users.filter(u=>!TEAM.some(t=>t.toLowerCase()===u.toLowerCase()))];
+let user=LS.get('rc:user');if(!users.includes(user)) user=null;
+let pendingKey=null;
+const uk=(n,k)=>'u:'+n+':'+k;
+const saveUsers=()=>{LS.set('rc:users',JSON.stringify(users));LS.set('rc:user',user)};
+try{const m=location.hash.match(/(?:^#|&)tomtom=([A-Za-z0-9]{20,64})/);
+  if(m){history.replaceState(null,'',location.pathname+location.search);
+    if(user){LS.set(uk(user,'ttkey'),m[1]);LS.set(uk(user,'engine'),'tomtom');
+      setTimeout(()=>status(`TomTom-sleutel opgeslagen bij gebruiker ${user}. De tool rekent nu met TomTom.`),0)}
+    else{pendingKey=m[1];setTimeout(()=>status('Kies eerst je naam; de TomTom-sleutel uit de link wordt daarna aan jou gekoppeld.'),0)}}}catch{}
+// oude sleutel (van vóór de gebruikers) gaat mee naar de eerste gebruiker die wordt aangemaakt
+const legacyKey=LS.get('rc:ttkey'),legacyEng=LS.get('rc:engine');
+const claimLegacy=n=>{if(!LS.get('rc:ttkey'))return;if(!LS.get(uk(n,'ttkey'))){LS.set(uk(n,'ttkey'),legacyKey);LS.set(uk(n,'engine'),legacyEng||'tomtom')}LS.set('rc:ttkey',null);LS.set('rc:engine',null)};
+const claimPending=n=>{if(pendingKey){LS.set(uk(n,'ttkey'),pendingKey);LS.set(uk(n,'engine'),'tomtom');pendingKey=null}};
+let keyEdit=false;
+// ---- handleiding ----
+const help=$('help');
+const openHelp=()=>{try{help.showModal()}catch{help.setAttribute('open','')}};
+$('helpBtn').addEventListener('click',()=>{openHelp();history.replaceState(null,'','#handleiding');logFunctie('handleiding')});
+$('helpClose').addEventListener('click',()=>help.close());
+help.addEventListener('close',()=>{if(location.hash==='#handleiding') history.replaceState(null,'',location.pathname+location.search)});
+help.addEventListener('click',e=>{if(e.target===help) help.close()});
+help.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();help.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+if(location.hash==='#handleiding') openHelp();
+const keyhelp=$('keyhelp');
+const openKeyHelp=()=>{if(help.open)help.close();try{keyhelp.showModal()}catch{keyhelp.setAttribute('open','')}history.replaceState(null,'','#sleutel')};
+$('keyHelpBtn').addEventListener('click',()=>{openKeyHelp();logFunctie('sleutel-handleiding')});
+document.querySelectorAll('.openKeyHelp').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();openKeyHelp()}));
+$('keyhelpClose').addEventListener('click',()=>keyhelp.close());
+keyhelp.addEventListener('close',()=>{if(location.hash==='#sleutel') history.replaceState(null,'',location.pathname+location.search)});
+keyhelp.addEventListener('click',e=>{if(e.target===keyhelp) keyhelp.close()});
+keyhelp.querySelectorAll('.htoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();keyhelp.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+if(location.hash==='#sleutel') openKeyHelp();
+const syncEng=()=>{const tt=$('engine').value!=='osrm',has=!!$('ttkey').value.trim();
+  $('keyRow').classList.toggle('hidden',!tt||(has&&!keyEdit));$('keySet').classList.toggle('hidden',!tt||!has||keyEdit)};
+$('keyChange').addEventListener('click',()=>{keyEdit=true;$('ttkey').value='';syncEng();$('ttkey').focus()});
+$('keyDel').addEventListener('click',()=>{if(!user||!confirm(`TomTom-sleutel van ${user} uit deze browser verwijderen?`))return;
+  LS.set(uk(user,'ttkey'),null);LS.set(uk(user,'engine'),'osrm');loadUser();status('Sleutel verwijderd. De tool rekent nu met OSRM.')});
+const loadUser=()=>{
+  const sel=$('userSel');sel.innerHTML='';
+  if(!user){const o=document.createElement('option');o.textContent='— kies je naam —';o.value='';sel.appendChild(o)}
+  users.forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o)});
+  sel.value=user||'';$('userDel').classList.toggle('hidden',!user||TEAM.includes(user));
+  $('userCard').classList.toggle('need',!user);
+  $('userHint').textContent=user?'Elke gebruiker heeft een eigen TomTom-sleutel en instellingen. Geen wachtwoord nodig.'
+    :'Kies eerst je naam (geen wachtwoord nodig). Staat je naam er niet bij? Klik op ＋ Nieuwe gebruiker.';
+  $('engine').value=(user&&LS.get(uk(user,'engine')))||'osrm';
+  $('ttkey').value=(user&&LS.get(uk(user,'ttkey')))||'';
+  $('keyOwner').textContent=user||'';keyEdit=false;syncEng();
+  $('engine').disabled=!user;$('go').disabled=!user;
+};
+const showAdd=on=>{$('userAdd').classList.toggle('hidden',!on);if(on){$('userName').value='';$('userName').focus()}};
+$('userNew').addEventListener('click',()=>showAdd(true));
+$('userCancel').addEventListener('click',()=>showAdd(false));
+const addUser=()=>{
+  const n=$('userName').value.trim().replace(/\s+/g,' ');
+  if(!n){$('userName').focus();return}
+  if(users.some(u=>u.toLowerCase()===n.toLowerCase())){status(`Gebruiker "${n}" bestaat al in deze browser. Kies hem in de lijst.`);return}
+  users.push(n);user=n;claimPending(n);claimLegacy(n);
+  saveUsers();showAdd(false);loadUser();status(`Welkom ${n}! Je gebruiker is aangemaakt.`);
+};
+$('userSave').addEventListener('click',addUser);
+$('userName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addUser()}});
+$('userSel').addEventListener('change',()=>{user=$('userSel').value||null;if(user){claimPending(user);claimLegacy(user)}saveUsers();loadUser();status(user?`Gewisseld naar ${user}.`:'')});
+$('userDel').addEventListener('click',()=>{
+  if(!user||!confirm(`Gebruiker "${user}" en zijn TomTom-sleutel uit deze browser verwijderen?`)) return;
+  LS.set(uk(user,'ttkey'),null);LS.set(uk(user,'engine'),null);
+  users=users.filter(u=>u!==user);user=null;saveUsers();loadUser();status('Gebruiker verwijderd.');
+});
+loadUser();
+$('engine').addEventListener('change',()=>{syncEng();if(user)LS.set(uk(user,'engine'),$('engine').value)});
+$('ttkey').addEventListener('change',()=>{if(user)LS.set(uk(user,'ttkey'),$('ttkey').value.trim());keyEdit=false;syncEng()});
+$('clear').addEventListener('click',()=>{$('paste').value='';$('out').innerHTML='';status('');routes=[];drawStops(false)});
+// ---- kaart & laadstations ----
+const FN_KNOWN=[{"n":"Aalscholver","r":"A6","lat":52.43605,"lon":5.425},{"n":"Akermaat","r":"A9","lat":52.49863,"lon":4.69879},{"n":"Alblasserdam","r":"A15","lat":51.85062,"lon":4.6798},{"n":"Aurora","r":"A4","lat":52.15943,"lon":4.55335,"c":"Leiderdorp"},{"n":"Baarveld","r":"N33","lat":52.97006,"lon":6.6166,"c":"Rolde"},{"n":"Biervliet","r":"","lat":51.326,"lon":3.68157,"c":"Biervliet"},{"n":"Bijleveld","r":"","lat":52.07937,"lon":4.98123},{"n":"Bisde","r":"A2","lat":51.91176,"lon":5.17849,"c":"Beesd"},{"n":"Bloemheuvel","r":"A12","lat":52.0499,"lon":5.46156},{"n":"Blommendaal","r":"A27","lat":51.9119,"lon":4.98484},{"n":"Bodegraven","r":"A12","lat":52.04,"lon":4.70607},{"n":"Bolder","r":"A1","lat":52.25225,"lon":6.43035,"c":"Holten"},{"n":"Bornheim","r":"A28","lat":52.45152,"lon":5.97758},{"n":"Bospoort","r":"A4","lat":52.16278,"lon":4.55405},{"n":"Bosserhof","r":"A2","lat":51.11358,"lon":5.8678,"c":"Echt"},{"n":"Bovenboer","r":"A32","lat":52.75347,"lon":6.18679},{"n":"Broerdijk","r":"A7","lat":52.71174,"lon":5.02896},{"n":"Buttervliet","r":"A29","lat":51.73703,"lon":4.41024},{"n":"Carpool Arnhem-Noord","r":"","lat":52.0179,"lon":5.92622,"c":"Arnhem"},{"n":"Carpool Gilze","r":"","lat":51.5542,"lon":4.95254,"c":"Gilze"},{"n":"Coosenhoek","r":"N57","lat":51.87061,"lon":4.18043},{"n":"De Abt","r":"A6","lat":52.6259,"lon":5.66669,"c":"Nagele"},{"n":"De Andel","r":"A12","lat":52.03999,"lon":4.70648,"c":"Reeuwijk"},{"n":"De Beerze","r":"A67","lat":51.32407,"lon":5.22276,"c":"Bladel"},{"n":"De Brink","r":"A50","lat":52.17085,"lon":6.0258},{"n":"De Buunderkamp","r":"A12","lat":52.02086,"lon":5.75483,"c":"Ede"},{"n":"De Fendert","r":"A59","lat":51.64147,"lon":4.48147,"c":"Fijnaart"},{"n":"De Forten","r":"A12","lat":52.06115,"lon":5.17853,"c":"Bunnik"},{"n":"De Gagel","r":"A50","lat":51.7456,"lon":5.60248,"c":"Schaijk"},{"n":"De Geffense Barriere","r":"A59","lat":51.73454,"lon":5.49276,"c":"Geffen"},{"n":"De Horn","r":"A7","lat":52.73907,"lon":5.02918},{"n":"De Horne","r":"","lat":52.95827,"lon":5.84727,"c":"Friese Meren"},{"n":"De Hucht","r":"A1","lat":52.18574,"lon":5.89077},{"n":"De Keizer","r":"A27","lat":51.74661,"lon":4.92181},{"n":"De Knoest","r":"A27","lat":52.01427,"lon":5.12238},{"n":"De Kroon","r":"","lat":52.01601,"lon":5.12085},{"n":"De Mieden","r":"A31","lat":53.20374,"lon":5.68262,"c":"Menaam"},{"n":"De Mussels","r":"","lat":52.84535,"lon":6.48629,"c":"Beilen"},{"n":"De Paal","r":"","lat":52.20902,"lon":6.09776,"c":"Voorst"},{"n":"De Poel","r":"","lat":52.06394,"lon":5.61194},{"n":"De Poppe","r":"","lat":52.31493,"lon":7.04671,"c":"De Lutte"},{"n":"De Schaars","r":"","lat":52.0249,"lon":5.87976,"c":"Arnhem"},{"n":"De Slaag","r":"A1","lat":52.21133,"lon":5.34199,"c":"Hoogland"},{"n":"De Slenk","r":"A50","lat":52.00771,"lon":5.81224},{"n":"De Somp","r":"A50","lat":52.16846,"lon":6.0281},{"n":"De Tille","r":"A59","lat":51.69707,"lon":4.22935,"c":"Oude-Tonge"},{"n":"De Veenen","r":"A30","lat":52.06429,"lon":5.60896},{"n":"De Vink","r":"A20","lat":51.96607,"lon":4.58884},{"n":"De Vonken","r":"A7","lat":53.03242,"lon":6.02103},{"n":"De Walden","r":"A7","lat":53.0293,"lon":6.02006},{"n":"De Watering","r":"A8","lat":52.44227,"lon":4.85503},{"n":"De Weeren","r":"A32","lat":52.91562,"lon":5.98238},{"n":"De Zuidpunt","r":"A16","lat":51.7349,"lon":4.63267},{"n":"Dekkersland","r":"A28","lat":52.62472,"lon":6.20825},{"n":"Den Bout","r":"A15","lat":51.83224,"lon":4.88122},{"n":"Den Hoek","r":"A16","lat":51.6626,"lon":4.678},{"n":"Den Ruygen Hoek-Oost","r":"A4","lat":52.25826,"lon":4.68596},{"n":"Den Ruygen Hoek-West","r":"A4","lat":52.26144,"lon":4.68626},{"n":"Dikke Linde","r":"A7","lat":53.19348,"lon":6.70125,"c":"Scharmer"},{"n":"Dorpshellen","r":"","lat":52.91809,"lon":5.972,"c":"Weststellingwerf"},{"n":"Drielander","r":"A28","lat":52.33172,"lon":5.59124,"c":"Harderwijk"},{"n":"Eemakker","r":"A27","lat":52.26425,"lon":5.25596},{"n":"Eigenblok","r":"A15","lat":51.84907,"lon":5.19141},{"n":"Ellerbrug","r":"A2","lat":51.22063,"lon":5.80908},{"n":"Elsgeest","r":"A44","lat":52.19817,"lon":4.47159},{"n":"Fustweg","r":"","lat":52.38515,"lon":4.66172},{"n":"Galgeveld","r":"A27","lat":51.6029,"lon":4.84106,"c":"Drost"},{"n":"Ganzenven","r":"A50","lat":51.74656,"lon":5.59917,"c":"Schaijk"},{"n":"GelreDome","r":"Batavierenweg 29","lat":51.96467,"lon":5.89236},{"n":"Geulenkamp","r":"A18","lat":51.93964,"lon":6.18151},{"n":"Graafsebaan","r":"","lat":51.70278,"lon":5.35841,"c":"Rosmalen"},{"n":"Groote Bleek","r":"A2","lat":51.32506,"lon":5.59233,"c":"Maarheeze"},{"n":"Groote Veldblokken","r":"","lat":52.71486,"lon":6.64454,"c":"Nieuwlande Coevorden"},{"n":"Haarrijn","r":"A2","lat":52.14319,"lon":5.00031,"c":"Breukelen"},{"n":"'t Haasje","r":"A2","lat":51.32226,"lon":5.59336,"c":"Maarheeze"},{"n":"Hackelaar","r":"A1","lat":52.32207,"lon":5.08443},{"n":"Haerst","r":"A28","lat":52.54647,"lon":6.16823},{"n":"Han Stijkel","r":"A6","lat":52.66085,"lon":5.68918,"c":"Nagele"},{"n":"Hazeldonk-Oost","r":"A16","lat":51.49786,"lon":4.74325},{"n":"Hazeldonk-West","r":"A16","lat":51.50006,"lon":4.74101},{"n":"Hazepad","r":"N36","lat":52.43381,"lon":6.62946},{"n":"Hellevliet","r":"A12","lat":52.08154,"lon":4.98294},{"n":"Hendriksbos","r":"A28","lat":52.3631,"lon":5.76783,"c":"Nunspeet"},{"n":"Hespelaar","r":"A59","lat":51.67334,"lon":4.82141,"c":"Den Hout"},{"n":"Het Anker","r":"A2","lat":51.05757,"lon":5.82515,"c":"Born"},{"n":"Het Gevlocht","r":"A67","lat":51.40441,"lon":5.81096,"c":"Asten"},{"n":"Het Goor","r":"A67","lat":51.32134,"lon":5.21918,"c":"Bladel"},{"n":"Het Lonnekermeer","r":"A1","lat":52.28143,"lon":6.85287},{"n":"Het Veelsveld","r":"A1","lat":52.28701,"lon":6.861,"c":"Deurningen"},{"n":"Het Veen","r":"A50","lat":52.39554,"lon":6.01341},{"n":"Hoezaar","r":"A58","lat":51.54878,"lon":4.52901},{"n":"Hoge Kwel","r":"A7","lat":52.85731,"lon":5.02146},{"n":"Hogenhoorn","r":"","lat":52.01195,"lon":4.31547},{"n":"'t Hol","r":"A17","lat":51.59665,"lon":4.49547,"c":"Oud Gastel"},{"n":"Hondsiep","r":"A73","lat":51.68351,"lon":5.89367},{"n":"Honswijck","r":"A1","lat":52.31988,"lon":5.0776},{"n":"Jutphaas","r":"A2","lat":52.01765,"lon":5.06824},{"n":"Kalix Berna","r":"A27","lat":51.61216,"lon":4.85723,"c":"Oosterhout"},{"n":"Keizershof","r":"A17","lat":51.642,"lon":4.55653,"c":"Klundert"},{"n":"Kloosters","r":"A58","lat":51.49173,"lon":5.35046,"c":"Oirschot"},{"n":"Knorrestein","r":"A12","lat":52.05153,"lon":4.43678},{"n":"Knuvelkes","r":"A2","lat":50.78602,"lon":5.72781},{"n":"Kriekampen","r":"A58","lat":51.49177,"lon":5.36379,"c":"Oirschot"},{"n":"Kruisoord","r":"A7","lat":52.58123,"lon":4.97791},{"n":"Labbegat","r":"A59","lat":51.69363,"lon":5.01346},{"n":"Laerd","r":"A7","lat":53.0514,"lon":5.5538,"c":"Bolsward"},{"n":"Lageveen","r":"A28","lat":52.67933,"lon":6.35902},{"n":"Lemsterhop","r":"A6","lat":52.81846,"lon":5.74234},{"n":"Lepelaar","r":"Lepelaar 1","lat":52.43287,"lon":5.42299},{"n":"Lingehorst","r":"A2","lat":51.91259,"lon":5.18067,"c":"Beesd"},{"n":"Lokkant","r":"A73","lat":51.68375,"lon":5.89129},{"n":"Maatveld","r":"A20","lat":51.96788,"lon":4.58908},{"n":"Mandelan","r":"A32","lat":53.12924,"lon":5.80465},{"n":"Mastpolder","r":"A58","lat":51.54763,"lon":4.53055},{"n":"Meedenertol","r":"A7","lat":53.18091,"lon":6.93363},{"n":"Meelakkers","r":"A67","lat":51.4039,"lon":5.53795,"c":"Geldrop"},{"n":"Meiberg","r":"A2","lat":51.25471,"lon":5.76874,"c":"Weert"},{"n":"Middelsloot","r":"A7","lat":52.54599,"lon":4.95731},{"n":"Midden Peelweg","r":"","lat":51.37645,"lon":5.98527,"c":"Maasbree"},{"n":"Mienscheer","r":"A7","lat":53.16158,"lon":6.29362},{"n":"Molenkamp","r":"A15","lat":51.84748,"lon":5.19078},{"n":"Neerduist","r":"A1","lat":52.2059,"lon":5.3848,"c":"Hoogland"},{"n":"Nieuwerbrug","r":"","lat":52.06453,"lon":4.82136,"c":"Waarder"},{"n":"Nijlanderveld","r":"","lat":52.97105,"lon":6.61372,"c":"Nijlande"},{"n":"Oeienbosch","r":"","lat":51.39589,"lon":5.38047,"c":"Veldhoven"},{"n":"Oeijenbraak","r":"","lat":51.4242,"lon":5.66679,"c":"Lierop"},{"n":"Ooiendonk","r":"A2","lat":51.55638,"lon":5.36184},{"n":"Oude Riet","r":"A7","lat":53.16739,"lon":6.31164,"c":"Niebert"},{"n":"Oudenhorst","r":"A12","lat":52.05117,"lon":5.46401},{"n":"Overbroek","r":"A15","lat":51.9216,"lon":5.60332},{"n":"Paardeweide","r":"A32","lat":52.75154,"lon":6.18947},{"n":"Palmpol","r":"A1","lat":52.16298,"lon":5.5364},{"n":"Panjerd","r":"A28","lat":52.68298,"lon":6.36945},{"n":"Patiel","r":"A2","lat":50.777,"lon":5.72922},{"n":"Peelerveld","r":"","lat":53.02218,"lon":6.55575,"c":"Ter Aard"},{"n":"Peulwijk West","r":"A4","lat":52.01255,"lon":4.31101,"c":"Den Hoorn"},{"n":"Peulwijk-Oost","r":"A4","lat":52.00918,"lon":4.31202},{"n":"Poort van Groningen","r":"","lat":53.17839,"lon":7.2169,"c":"Bad Nieuweschans"},{"n":"Portland","r":"A15","lat":51.86262,"lon":4.45983},{"n":"Prinses Máximaplein","r":"","lat":52.05521,"lon":4.39111},{"n":"Ravensewetering","r":"Ravensewetering 1","lat":52.04992,"lon":5.12219},{"n":"Ridderkerk","r":"A15","lat":51.8556,"lon":4.62782,"c":"Ridderkerk"},{"n":"Roevenpeel","r":"A2","lat":51.25513,"lon":5.76408,"c":"Weert"},{"n":"Roode Til","r":"A7","lat":53.18202,"lon":6.93102},{"n":"Ruwiel","r":"A2","lat":52.18499,"lon":4.98801,"c":"Breukelen"},{"n":"Ruyven","r":"A13","lat":51.98342,"lon":4.39625,"c":"Delfgauw"},{"n":"Sandelingen-Oost","r":"A16","lat":51.83475,"lon":4.62099},{"n":"Sandelingen-West","r":"A16","lat":51.83495,"lon":4.61662,"c":"Hendrik-Ido-Ambacht"},{"n":"Scheiwijk","r":"","lat":51.87133,"lon":4.96268,"c":"Hoogblokland"},{"n":"Selnisse","r":"A58","lat":51.49875,"lon":3.77227},{"n":"Smalhorst","r":"A28","lat":52.84519,"lon":6.48861,"c":"Beilen"},{"n":"Smarpot","r":"","lat":53.03878,"lon":5.84841,"c":"Akkrum"},{"n":"Smokkelpad","r":"N36","lat":52.43366,"lon":6.62861,"c":"Twenterand"},{"n":"Sonse Heide","r":"A50","lat":51.53534,"lon":5.47879,"c":"Son"},{"n":"Stadionweg","r":"","lat":51.89654,"lon":4.53901,"c":"Rotterdam"},{"n":"Steelhoven","r":"A59","lat":51.67652,"lon":4.82723},{"n":"Steenenhoek","r":"A15","lat":51.83158,"lon":4.88258,"c":"Hardinxveld-Giessendam"},{"n":"Stille Wald","r":"","lat":51.93933,"lon":6.18649,"c":"Montferland"},{"n":"Streepland","r":"A16","lat":51.69069,"lon":4.65757},{"n":"Struik","r":"A1","lat":52.25556,"lon":6.43698,"c":"Holten"},{"n":"Swentibold","r":"A2","lat":51.01095,"lon":5.80035},{"n":"Tafelbergweg","r":"","lat":52.29208,"lon":4.9455,"c":"Amsterdam"},{"n":"Tienbaan","r":"A76","lat":50.82336,"lon":6.01816,"c":"Heerlen"},{"n":"Tolnegen","r":"A1","lat":52.18455,"lon":5.67105,"c":"Stroe"},{"n":"Tussenhoek","r":"N57","lat":51.87017,"lon":4.18226},{"n":"Twaalfmaat","r":"A9","lat":52.50028,"lon":4.70263},{"n":"Varakker","r":"A15","lat":51.92395,"lon":5.60524},{"n":"Veenborg","r":"A7","lat":53.18793,"lon":6.71569,"c":"Scharmer"},{"n":"'t Veentje","r":"A27","lat":52.26481,"lon":5.25343,"c":"Eemnes"},{"n":"Velder","r":"A2","lat":51.5592,"lon":5.35678},{"n":"Venlose Heide","r":"A67","lat":51.38521,"lon":6.21478,"c":"Venlo"},{"n":"Vliedberg","r":"A58","lat":51.48431,"lon":3.85084},{"n":"Vliete","r":"A58","lat":51.42338,"lon":4.09562,"c":"Krabbendijke"},{"n":"Voetpomp","r":"","lat":51.42495,"lon":4.08804,"c":"Krabbendijke"},{"n":"Vossedal","r":"A15","lat":50.93689,"lon":5.78364,"c":"Beek"},{"n":"Vrijenban","r":"A13","lat":51.98341,"lon":4.39285},{"n":"Vundelaar","r":"A1","lat":52.20904,"lon":6.09302},{"n":"Weerbroek","r":"","lat":51.93296,"lon":5.76743,"c":"Heteren"},{"n":"Wellerzand","r":"A6","lat":52.78437,"lon":5.75928},{"n":"Wildinghe","r":"A7","lat":53.09277,"lon":5.42765,"c":"Wons"},{"n":"Willemsbos","r":"A28","lat":52.36057,"lon":5.76682,"c":"Nunspeet"},{"n":"Witte Molen","r":"A28","lat":53.14809,"lon":6.60434},{"n":"Zalkerbroek","r":"N50","lat":52.5048,"lon":5.97292,"c":"Zalk"},{"n":"Zeyerveen","r":"","lat":53.01602,"lon":6.54372,"c":"Assen"},{"n":"Zwinderscheveld","r":"A37","lat":52.71641,"lon":6.64321}];
+// Electra-snellaadstations in Nederland (officiële Electra-stationskaart, peildatum 12-12-2026)
+const EL_KNOWN=[
+{n:"Barendrecht - Restaurant De Beren",a:"Lorentzweg 26, 2991 XM Barendrecht",lat:51.864551,lon:4.548127,kw:200},
+{n:"Beilen - Win Casino",a:"Domoweg 3, 9411 TX Beilen",lat:52.856746,lon:6.497724,kw:150},
+{n:"Dordrecht - TuinWereld Dordrecht",a:"Provincialeweg 4, 3319 LH Dordrecht",lat:51.800158,lon:4.706104,kw:150},
+{n:"Duiven - KFC",a:"Toekomst 4, 6921 PW Duiven",lat:51.969158,lon:5.989038,kw:250},
+{n:"Enschede - Miro center Enschede",a:"Gronausestraat 240, 7533 BL Enschede",lat:52.218693,lon:6.929600,kw:200},
+{n:"Groningen - KFC Atoomweg",a:"Atoomweg 5, 9743 AJ Groningen",lat:53.213936,lon:6.540022,kw:200},
+{n:"Heerlen - Hoeve De Aar",a:"Welterlaan 45, 6419 CN Heerlen",lat:50.878084,lon:5.973362,kw:200},
+{n:"Heumen - Wegrestaurant Malden",a:"Jan J. Ludenlaan 2, 6582 AG Heumen",lat:51.766994,lon:5.835580,kw:200},
+{n:"Maastricht - Brusselse Poort",a:"Artsenijstraat 10, 6216 CG Maastricht",lat:50.851497,lon:5.666393,kw:150},
+{n:"Maastricht - Restaurant De Dwaze Herder",a:"Slakweg 5, 6228 Maastricht",lat:50.816544,lon:5.726164,kw:200},
+{n:"Maastricht - Winkelcentrum Carré",a:"Tongerseweg 57, 6213 GA Maastricht",lat:50.843492,lon:5.677254,kw:200},
+{n:"Meerkerk - Gr8 Meerkerk",a:"Energieweg 116b, 4231 DJ Meerkerk",lat:51.899864,lon:4.983544,kw:500},
+{n:"Mijdrecht - Hotel Mijdrecht Marickenland",a:"Provincialeweg 3, 3641 RS Mijdrecht",lat:52.216106,lon:4.875897,kw:200},
+{n:"Nijverdal - McDonald's",a:"Albert Einsteinstraat 2, 7442 DK Nijverdal",lat:52.361174,lon:6.509187,kw:150},
+{n:"Rijswijk - Hotel Savarin",a:"Laan van Hoornwijck 29, 2289 DG Rijswijk",lat:52.048370,lon:4.348843,kw:400},
+{n:"Rijswijk - KFC",a:"Vrijenbanselaan 101, 2612 CL Delft",lat:52.027910,lon:4.356976,kw:300},
+{n:"Roermond - Retail Park Roermond",a:"Schaarbroekerweg 58, 6042 EJ Roermond",lat:51.210386,lon:6.018285,kw:200},
+{n:"Roosendaal - GoStores Roosendaal",a:"Rucphensebaan 5, 4706 PH Roosendaal",lat:51.535829,lon:4.485988,kw:200},
+{n:"Sliedrecht - Délifrance",a:"Brouwerstraat 2, 3364 BE Sliedrecht",lat:51.831994,lon:4.748928,kw:400},
+{n:"Staphorst - Restaurant Waanders",a:"Rijksweg 12, 7951 DH Staphorst",lat:52.642826,lon:6.202871,kw:200},
+{n:"Utrecht - KFC",a:"De Heldinnenlaan 7, 3543 MB Utrecht",lat:52.117638,lon:5.030089,kw:200},
+{n:"Veenendaal - The Wave Veenendaal",a:"Traverse 2, 3905 NL Veenendaal",lat:52.043241,lon:5.558013,kw:200},
+{n:"Vierlingsbeek - Restaurant Poort van Loon",a:"Overloonseweg 10a, 5821 EE Vierlingsbeek",lat:51.583442,lon:5.974604,kw:150},
+{n:"Vlaardingen - KFC",a:"Schiedamsedijk 5, 3134 KK Vlaardingen",lat:51.908453,lon:4.366070,kw:400}];
+const electra=()=>EL_KNOWN.map(k=>({id:'el:'+k.n,net:'electra',name:'Electra '+k.n,addr:k.a,kw:k.kw,lat:k.lat,lon:k.lon,src:'bekend'}));
+// ---- overige laadpalen uit OpenStreetMap: alleen met vaste kabel, kleur = wel/niet aan de snelweg ----
+const LOC=[
+  {k:'snelweg',lbl:'Aan de snelweg',c:'#e03131'},
+  {k:'overig', lbl:'Niet aan de snelweg',c:'#2f9e44'}];
+const LOCC=Object.fromEntries(LOC.map(x=>[x.k,x.c])),LOCL=Object.fromEntries(LOC.map(x=>[x.k,x.lbl]));
+function kwOf(t){
+  let m=0;
+  for(const [k,v] of Object.entries(t)){
+    if(!/(:output|^maxpower)$/.test(k)) continue;
+    for(const x of String(v).split(/[;,/]/)){
+      const mm=x.replace(',','.').match(/([\d.]+)\s*(kw|kva|w)?/i);if(!mm) continue;
+      let n=parseFloat(mm[1]);const u=(mm[2]||'').toLowerCase();
+      if(u==='w'||(!u&&n>1000)) n/=1000;
+      if(n>m&&n<=1000) m=n;
+    }
+  }
+  return Math.round(m);
+}
+const DC_RE=/^socket:(type2_combo|chademo|ccs|type1_combo)$/;
+const has=(t,k)=>t[k]!=null&&!/^(0|no)$/.test(t[k]);
+const isDC=t=>Object.keys(t).some(k=>DC_RE.test(k)&&has(t,k));
+// Vaste kabel aan de paal? Snelladers (CCS/CHAdeMO) hebben altijd een vaste kabel; bij AC alleen 'Type 2 met kabel'.
+const tethered=t=>isDC(t)||has(t,'socket:type2_cable')||kwOf(t)>=50;
+const SOCK={type2_combo:'CCS',chademo:'CHAdeMO',type2:'Type 2 (eigen kabel)',type2_cable:'Type 2 met vaste kabel',tesla_supercharger:'Tesla',tesla_supercharger_ccs:'Tesla CCS',schuko:'Schuko',type1:'Type 1',type1_combo:'CCS1'};
+function osmCh(e){
+  const t=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null) return null;
+  const op=t.operator||t.brand||t.network||'';
+  const socks=Object.keys(t).map(k=>k.match(/^socket:([a-z0-9_]+)$/)).filter(Boolean).map(m=>{const n=t[m[0]];return (SOCK[m[1]]||m[1])+(/^\d+$/.test(n)&&n!=='1'?` ×${n}`:'')});
+  const addr=t['addr:street']?`${t['addr:street']} ${t['addr:housenumber']||''}, ${t['addr:postcode']||''} ${t['addr:city']||''}`.replace(/\s+/g,' ').replace(/ ,/g,',').trim():'';
+  if(!cardOk(t)||!tethered(t)) return null;
+  return {id:'osm:'+e.type[0]+e.id,net:'osm',loc:'overig',kwMax:kwOf(t),dc:isDC(t),op,socks,addr:addr||null,
+    name:(t.name&&op&&!t.name.toLowerCase().includes(op.toLowerCase())?`${op} – ${t.name}`:t.name||op||'Laadpunt'),lat,lon,src:'osm'};
+}
+// Bruikbaar met de Electra-laadpas? Electra: werkt op vrijwel alle openbare netwerken (roaming).
+// Niet: Tesla Superchargers (Electra staat niet op Tesla's lijst van laadpasaanbieders) en niet-openbare palen.
+const NOT_PUBLIC=/^(private|no|customers|permit|employees|delivery|residents|permissive_customers|members)$/i;
+function cardOk(t){
+  const who=[t.operator,t.brand,t.network,t.name].join(' ');
+  if(/tesla/i.test(who)||Object.keys(t).some(k=>/^socket:tesla_supercharger/.test(k))) return false;
+  if(NOT_PUBLIC.test(t.access||'')) return false;
+  if(t['authentication:membership_card']==='no'&&t['authentication:nfc']!=='yes'&&t['authentication:app']!=='yes') return false;
+  return true;
+}
+const isOwnNet=c=>/fastned|electra(?!clear|bel)/i.test(c.op||'')||/^fastned/i.test(c.name);
+// Laadpalen met vaste kabel: kant-en-klaar bestand dat elke nacht door GitHub wordt gemaakt
+// uit NDW DOT-NL (alle openbare laadpunten) en het Nationaal Wegenbestand (snelweg ja/nee).
+let lpMeta=null;
+async function loadFastAll(){
+  try{
+    const r=await fetch('laadpalen.json',{cache:'no-cache'});
+    if(!r.ok) return {list:[],failed:true,missing:r.status===404};
+    const j=await r.json();lpMeta=j;return {list:j.list||[]};
+  }catch{return {list:[],failed:true}}
+}
+const unpack=a=>({lat:a[0],lon:a[1],loc:a[2]?'snelweg':'overig',kwMax:a[3],name:a[4]||a[5]||'Laadpunt',op:a[5],socks:a[6]?a[6].split(', '):[],addr:a[7]||null,id:'ndw:'+a[8],dc:!!a[9],n:a[10]||0,net:'osm',src:'ndw'});
+const speedTxt=c=>c.kwMax?`tot ${c.kwMax} kW`+(c.kwMax>=150?' (ultrasnel)':c.kwMax>=50?' (snel)':c.kwMax>22?' (semi-snel)':' (normaal)'):c.dc?'snellader, vermogen onbekend':'vermogen onbekend';
+const FN_MISSING=[];
+const FN_TOTAL=FN_KNOWN.length+FN_MISSING.length;
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const BB='(50.70,3.30,53.60,7.25)';
+const nn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/fast\s*ned/g,'').replace(/verzorgingsplaats|carpool/g,'').replace(/[^a-z]/g,'');
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const dist=(a,b)=>{const R=6371e3,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const known=()=>FN_KNOWN.map(k=>({id:'fn:'+k.n,name:'Fastned '+k.n+(k.r||k.c?' ('+[k.r,k.c].filter(Boolean).join(', ')+')':''),lat:k.lat,lon:k.lon,src:'bekend'}));
+async function overpass(ql,ms=45000){
+  for(const u of OVERPASS){
+    try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),ms);
+      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      clearTimeout(tm);if(r.ok) return (await r.json()).elements||[]}catch{}
+  }
+  return null;
+}
+// Zoekt de ontbrekende officiële Fastned-locaties zelf op in OpenStreetMap
+async function loadFastned(){
+  try{const c=JSON.parse(localStorage.getItem('rc:fastned3')||'null');if(c&&Date.now()-c.t<14*864e5) return c}catch{}
+  const names=FN_MISSING.map(m=>reEsc(m.n).replace(/[- ]/g,'[- ]?')).join('|');
+  const byName=names?`nwr["highway"~"^(services|rest_area)$"]["name"~"^(verzorgingsplaats |carpool )?(${names})$",i]${BB};nwr["amenity"="parking"]["name"~"^(carpool )?(${names})$",i]${BB};`:'';
+  const ql=`[out:json][timeout:60];(nwr["amenity"="charging_station"]["operator"~"Fastned",i]${BB};nwr["amenity"="charging_station"]["brand"~"Fastned",i]${BB};${byName});out center tags;`;
+  const els=await overpass(ql);
+  if(!els) return {t:0,found:[],extra:[],notFound:FN_MISSING.map(m=>m.n),failed:true};
+  const pts=els.map(e=>({lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name||'',ch:e.tags?.amenity==='charging_station'})).filter(p=>p.lat!=null);
+  const found=[],notFound=[];
+  for(const m of FN_MISSING){
+    const k=nn(m.n);
+    const hitC=pts.find(p=>p.ch&&nn(p.name).includes(k));
+    const hitR=hitC||pts.find(p=>!p.ch&&nn(p.name)===k);
+    if(hitR){
+      // ligt er een Fastned-laadpunt binnen 600 m van de verzorgingsplaats? Neem dan dat punt (preciezer)
+      const near=!hitC&&pts.filter(p=>p.ch&&dist(p,hitR)<600).sort((a,b)=>dist(a,hitR)-dist(b,hitR))[0];
+      const p=hitC||near||hitR;
+      found.push({id:'fn:'+m.n,name:'Fastned '+m.n+(m.r?' ('+m.r+')':''),lat:p.lat,lon:p.lon,src:(hitC||near)?'osm':'benadering'});
+    }else notFound.push(m.n);
+  }
+  const all=[...known(),...found];
+  const extra=[];
+  for(const p of pts.filter(p=>p.ch)) if(![...all,...extra].some(o=>dist(o,p)<1000)) extra.push({id:'osm:'+p.lat.toFixed(5)+','+p.lon.toFixed(5),name:/fastned/i.test(p.name)?p.name:'Fastned'+(p.name?' '+p.name:''),lat:p.lat,lon:p.lon,src:'osm-extra'});
+  const res={t:Date.now(),found,extra,notFound};
+  try{localStorage.setItem('rc:fastned3',JSON.stringify(res))}catch{}
+  return res;
+}
+let map=null,chLayer=null,elLayer=null,netCtl=null,stopLayer=null,chargers=known(),spLayer={},spCount={},cvR=null,osmAll=[],minKw=0;
+const elChargers=electra();
+function posLabel(r,after){
+  const n=r.all.length;
+  if(after<0) return 'aan het begin';
+  if(after>=n-1) return 'aan het eind';
+  const s=r.all[after];return `na ${s.hub?'Hub':'stop '+(s.num||after+1)}`;
+}
+function popupHtml(ch){
+  const ok=routes.filter(r=>r.res||r.err==null&&r.all);
+  let add='';
+  if(!routes.length) add='<p class="muted">Bereken eerst een route om dit station toe te voegen.</p>';
+  else{
+    const ri=0,r=routes[ri];
+    add=`${routes.length>1?`<label class="muted">Route</label><select data-pr>${routes.map((r,i)=>`<option value="${i}">Route ${esc(r.nr)}</option>`).join('')}</select>`:''}
+      <label class="muted">Plek in de route</label><select data-pp>${posOptions(r)}</select>
+      <button data-padd="${esc(ch.id)}">Toevoegen aan berekening</button>`;
+  }
+  const g=`https://www.google.com/maps/search/?api=1&query=${ch.lat.toFixed(6)},${ch.lon.toFixed(6)}`;
+  const net=ch.net==='electra'?'<span class="lgd el">⚡</span> ':ch.net==='osm'?`<span class="lgd" style="background:${LOCC[ch.loc]}"></span> `:'<span class="lgd fn">⚡</span> ';
+  const info=ch.net==='osm'?`<div class="muted"><b style="color:${LOCC[ch.loc]}">${esc(LOCL[ch.loc])}</b> · ${esc(speedTxt(ch))}</div><div class="muted">🔌 Vaste kabel aan de paal, geen eigen laadkabel nodig${ch.n?` · ${ch.n} laadpunt${ch.n>1?'en':''}`:''}</div>${ch.socks.length?`<div class="muted">Aansluitingen: ${esc(ch.socks.join(', '))}</div>`:''}${ch.op?`<div class="muted">Exploitant: ${esc(ch.op)}</div>`:''}<div class="muted">✓ Openbaar, laden met de Electra-laadpas (partnernetwerk, eigen tarief van de exploitant)</div>`:'';
+  return `<div class="ppop"><b>${net}${esc(ch.name)}</b>${ch.src==='benadering'?'<div class="muted">Locatie bij benadering (verzorgingsplaats uit OpenStreetMap)</div>':''}<div class="muted" data-padr>${ch.addr?'Adres: '+esc(ch.addr):'Adres opzoeken…'}</div>${ch.kw?`<div class="muted">Snelladen tot ${ch.kw} kW · laden met de Electra-laadpas</div>`:''}${info}<div class="muted"><a href="${g}" target="_blank" rel="noopener">open in Google Maps</a></div>${add}</div>`;
+}
+function posOptions(r){
+  const n=r.all.length,o=[`<option value="-1">Aan het begin</option>`];
+  for(let i=0;i<n-1;i++){const s=r.all[i];o.push(`<option value="${i}">Na ${s.hub?'Hub':'stop '+esc(s.num||i+1)} – ${esc(s.street)} ${esc(s.nr+s.letter)}</option>`)}
+  o.push(`<option value="${n-1}" selected>Aan het eind</option>`);return o.join('');
+}
+async function reverseAddr(ch){
+  try{const r=await fetch(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat=${ch.lat}&lon=${ch.lon}&type=adres&rows=1&fl=weergavenaam,afstand`);
+    const d=(await r.json()).response.docs[0];return d?`Dichtstbijzijnde adres: ${d.weergavenaam} (±${Math.round(d.afstand)} m)`:'Geen adres in de buurt gevonden'}
+  catch{return 'Adres kon niet worden opgezocht'}
+}
+function chMarker(ch,icon,layer){
+  L.marker([ch.lat,ch.lon],{icon,title:ch.name}).bindPopup(()=>popupHtml(ch),{maxWidth:300}).on('popupopen',async ev=>{
+    const el=ev.popup.getElement();bindPopup(el,ch);const a=el.querySelector('[data-padr]');if(a&&!ch.addr) a.textContent=await reverseAddr(ch);
+  }).addTo(layer);
+}
+function drawChargers(){
+  if(!map) return;
+  const fnOn=!chLayer||map.hasLayer(chLayer), elOn=!elLayer||map.hasLayer(elLayer);
+  if(chLayer) chLayer.remove();chLayer=L.layerGroup();
+  if(elLayer) elLayer.remove();elLayer=L.layerGroup();
+  const fnIcon=L.divIcon({className:'ch',html:'<div class="chdot">⚡</div>',iconSize:[22,22],iconAnchor:[11,11]});
+  const elIcon=L.divIcon({className:'ch',html:'<div class="chdot el">⚡</div>',iconSize:[22,22],iconAnchor:[11,11]});
+  chargers.forEach(ch=>chMarker(ch,fnIcon,chLayer));
+  elChargers.forEach(ch=>chMarker(ch,elIcon,elLayer));
+  if(fnOn) chLayer.addTo(map); if(elOn) elLayer.addTo(map);
+  buildCtl();
+}
+function buildCtl(){
+  if(!map) return;
+  if(netCtl) netCtl.remove();
+  const o={};
+  o['<span class="lgd fn">⚡</span> Fastned ('+chargers.length+')']=chLayer;
+  o['<span class="lgd el">⚡</span> Electra ('+elChargers.length+')']=elLayer;
+  LOC.forEach(x=>{if(spLayer[x.k]) o[`<span class="lgd" style="background:${x.c}"></span> ${x.lbl}${spCount[x.k]!=null?` (${spCount[x.k]})`:''}`]=spLayer[x.k]});
+  netCtl=L.control.layers(null,o,{collapsed:map.getSize().x<520,position:'topright'}).addTo(map);
+}
+function osmMarker(ch){
+  const kw=ch.kwMax||(ch.dc?50:0);
+  L.circleMarker([ch.lat,ch.lon],{renderer:cvR,radius:kw>=150?7:kw>=50?6:4.5,color:'#fff',weight:1.5,fillColor:LOCC[ch.loc],fillOpacity:.95})
+    .bindPopup(()=>popupHtml(ch),{maxWidth:300}).on('popupopen',async ev=>{
+      const el=ev.popup.getElement();bindPopup(el,ch);const a=el.querySelector('[data-padr]');if(a&&!ch.addr) a.textContent=await reverseAddr(ch);
+    }).addTo(spLayer[ch.loc]);
+}
+function addOsm(list){
+  for(const ch of list){
+    osmAll.push(ch);
+  }
+  drawOsm();
+}
+function drawOsm(){
+  LOC.forEach(x=>{spLayer[x.k].clearLayers();spCount[x.k]=0});
+  for(const ch of osmAll){
+    const kw=ch.kwMax||(ch.dc?50:0);if(kw<minKw) continue;
+    spCount[ch.loc]++;osmMarker(ch);
+  }
+  buildCtl();
+}
+function drawStops(fit){
+  if(!map) return;
+  if(stopLayer) stopLayer.remove();stopLayer=L.featureGroup().addTo(map);
+  const cols=['#7a3fb0','#d4148c','#0b7285','#b86e00','#343a40','#6f4e37'];
+  routes.forEach((r,ri)=>{if(!r.res) return;const c=cols[ri%cols.length];
+    if(r.res.geom&&r.res.geom.length>1){
+      L.polyline(r.res.geom,{color:'#fff',weight:8,opacity:.8}).addTo(stopLayer);
+      L.polyline(r.res.geom,{color:c,weight:5,opacity:.9}).addTo(stopLayer);
+    }else L.polyline(r.res.pts.map(p=>[p.lat,p.lon]),{color:c,weight:3,opacity:.6,dashArray:'6 6'}).addTo(stopLayer);
+    r.res.pts.forEach(p=>{if(p.isCharger) return;L.circleMarker([p.lat,p.lon],{radius:p.isHub?8:6,color:'#fff',weight:2,fillColor:p.isHub?'#14261a':c,fillOpacity:1})
+      .bindTooltip(`Route ${esc(r.nr)} · ${esc(p.label)}: ${esc(p.text)}`).addTo(stopLayer)})});
+  if(fit&&stopLayer.getLayers().length) map.fitBounds(stopLayer.getBounds(),{padding:[30,30]});
+}
+function bindPopup(el,ch){
+  const pr=el.querySelector('[data-pr]'),pp=el.querySelector('[data-pp]'),b=el.querySelector('[data-padd]');
+  if(pr) pr.onchange=()=>{pp.innerHTML=posOptions(routes[+pr.value])};
+  if(b) b.onclick=async()=>{
+    const r=routes[+(pr?.value||0)];if(!r) return;
+    r.extra=r.extra||[];r.extra.push({after:+pp.value,ch});
+    map.closePopup();status(`${ch.name} toegevoegd aan route ${r.nr}; opnieuw berekenen…`);
+    await recalc(r);logLaad('toegevoegd',r,ch);
+  };
+}
+function logLaad(actie,r,ch){
+  if(!ch||!user) return;
+  const x=r.res;
+  post({soort:'laadstop',actie,route:r.nr,datum:r.datum||'',
+    netwerk:ch.net==='electra'?'Electra':ch.net==='osm'?(ch.op||'overig'):'Fastned',naam:ch.name,
+    plek:ch.net==='osm'?(ch.loc==='snelweg'?'aan de snelweg':'niet aan de snelweg'):'',kw:ch.kwMax||ch.kw||'',
+    omweg:x&&x.baseD!=null?r1(x.total-x.baseD):'',routeKm:x?r1(view(x).total):''});
+}
+async function recalc(r){
+  try{r.err=null;r.res=await calc(r)}catch(e){r.err=e.message}
+  render();drawStops(false);status(r.err?'⚠ '+r.err:`Route ${r.nr} opnieuw berekend.`);
+  logUse('herberekenen',[r]);
+}
+if(window.L){
+  map=L.map('map',{scrollWheelZoom:true}).setView([52.25,5.6],7);
+  cvR=L.canvas({padding:.5});
+  LOC.forEach(x=>{spLayer[x.k]=L.layerGroup().addTo(map)});
+  $('minKw').addEventListener('change',()=>{minKw=+$('minKw').value;drawOsm();logFunctie('filter laadsnelheid '+(minKw?minKw+' kW+':'alle'))});
+  map.on('popupopen',ev=>{const t=ev.popup.getElement()?.querySelector('.ppop b')?.textContent||'';logFunctie('laadpaal bekeken'+(/Electra/.test(t)?' (Electra)':/Fastned/.test(t)?' (Fastned)':''))});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  drawChargers();
+  $('mapInfo').textContent=`Alle ${FN_TOTAL} officiële Fastned-locaties (geel) en ${EL_KNOWN.length} Electra-locaties (blauw) in Nederland op de kaart; nieuwe Fastned-stations worden opgezocht…`;
+  loadFastned().then(res=>{
+    chargers=[...known(),...res.found,...res.extra];drawChargers();
+    const onList=FN_KNOWN.length+res.found.length, approx=res.found.filter(f=>f.src==='benadering').length;
+    let t=res.failed?(FN_MISSING.length?`${onList} van ${FN_TOTAL} officiële Fastned-locaties getoond. Opzoeken van de overige lukte nu niet; probeer het later opnieuw.`:`Alle ${FN_TOTAL} officiële Fastned-locaties in Nederland op de kaart.`)
+      :`${onList} van ${FN_TOTAL} officiële Fastned-locaties op de kaart${approx?` (${approx} bij benadering)`:''}${res.extra.length?`, plus ${res.extra.length} extra uit OpenStreetMap`:''}.`;
+    t+=` Electra: ${EL_KNOWN.length} locaties (blauw).`;
+    $('mapInfo').innerHTML=esc(t)+(!res.failed&&res.notFound.length?` <details style="margin-top:4px"><summary>${res.notFound.length} locaties niet gevonden in OpenStreetMap</summary>${esc(res.notFound.join(', '))}</details>`:'');
+  });
+  $('osmInfo').textContent='Overige laadpalen met vaste kabel worden geladen…';
+  loadFastAll().then(r=>{
+    if(r.failed){$('osmInfo').textContent=r.missing?'De laadpalenlijst wordt vannacht voor het eerst klaargezet. Probeer het later opnieuw.':'Overige laadpalen konden nu niet geladen worden. Herlaad de pagina later.';return}
+    addOsm(r.list.map(unpack).filter(c=>!isOwnNet(c)));buildCtl();
+    const nH=osmAll.filter(c=>c.loc==='snelweg').length;
+    const dt=lpMeta?.bijgewerkt?new Date(lpMeta.bijgewerkt).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'';
+    $('osmInfo').textContent=`Overige openbare laadlocaties met vaste kabel waar de Electra-laadpas werkt: ${osmAll.length}, waarvan ${nH} aan de snelweg (zonder Tesla en palen alleen voor klanten). Bron: NDW, officiële laadpuntdata${dt?`, bijgewerkt ${dt}`:''}.`;
+  });
+}else{$('mapInfo').textContent='Kaart kon niet laden (geen internet?). De calculator werkt wel.'}
+window.addEventListener('error',e=>status('⚠ Fout: '+e.message));
+window.__rc={buildRoutes,get map(){return map},get spLayer(){return spLayer},get osmAll(){return osmAll}};
+}
+</script>
+</body>
+</html>
