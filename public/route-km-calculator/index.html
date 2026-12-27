@@ -290,7 +290,7 @@ summary{color:var(--green)}
     <section id="h-problemen">
       <h3>Problemen oplossen</h3>
       <dl class="hdl">
-        <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in Claude of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
+        <dt>"Geen verbinding met de adresdienst"</dt><dd>Open je de tool in een voorbeeldvenster (bijv. in een chat-app of een e-mail)? Open hem dan via de normale link in Chrome of Edge.</dd>
         <dt>Geen rode of groene stippen op de kaart</dt><dd>Onder de kaart staat dan een melding. De lijst met laadpalen wordt elke nacht vernieuwd; lukt het laden even niet, herlaad de pagina dan later. Kijk ook of "aan de snelweg" en "niet aan de snelweg" rechtsboven op de kaart aan staan, en of <b>Laadsnelheid tonen</b> niet op 150 kW+ staat.</dd>
         <dt>"Adres niet gevonden"</dt><dd>De postcode of het huisnummer klopt niet. Controleer de stop in het routesysteem.</dd>
         <dt>"Routedienst is druk / niet bereikbaar"</dt><dd>Wacht een minuut en klik opnieuw op <b>Bereken km</b>.</dd>
@@ -366,7 +366,7 @@ summary{color:var(--green)}
     <section id="k-veilig">
       <h3>Veilig gebruik</h3>
       <ul>
-        <li>Behandel je sleutel als een <b>wachtwoord</b>. Deel hem niet via mail, Teams, WhatsApp of een chat (ook niet met een AI-assistent).</li>
+        <li>Behandel je sleutel als een <b>wachtwoord</b>. Deel hem niet via mail, Teams, WhatsApp of een chat.</li>
         <li>Gebruik alleen je <b>eigen</b> sleutel en kies in de tool altijd <b>je eigen naam</b>, zeker op een gedeelde computer.</li>
         <li>Plak de sleutel alleen in het sleutelvak van deze tool, nergens anders.</li>
       </ul>
@@ -529,7 +529,7 @@ function buildRoutes(text){
 async function pdok(q){
   let r;
   try{r=await fetch(`${PDOK}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=weergavenaam,centroide_ll,straatnaam,postcode`)}
-  catch{throw new Error('Geen verbinding met de adresdienst. Open je de tool in het voorbeeldvenster van Claude? Dat venster mag niet op internet. Download index.html en open het in Chrome/Edge, of zet het op Netlify.')}
+  catch{throw new Error('Geen verbinding met de adresdienst. Controleer je internetverbinding, of open de tool via de normale link in Chrome of Edge (niet in een voorbeeldvenster).')}
   if(!r.ok) throw new Error('Adresdienst gaf fout '+r.status);
   const d=(await r.json()).response.docs[0];if(!d) return null;
   const [lon,lat]=d.centroide_ll.match(/POINT\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);

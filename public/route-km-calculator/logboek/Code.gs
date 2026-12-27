@@ -270,7 +270,7 @@ function opschonen() {
   });
 }
 
-/** Hulpfunctie: verwijdert alle testregels (gebruiker "TEST Claude") uit alle tabbladen. */
+/** Hulpfunctie: verwijdert alle testregels (gebruiker "TEST") uit alle tabbladen. */
 function testregelsVerwijderen() {
   Object.keys(TABS).forEach(naam => {
     const sh = tab(naam);
@@ -278,6 +278,6 @@ function testregelsVerwijderen() {
     const n = sh.getLastRow() - 1;
     if (n < 1) return;
     const v = sh.getRange(2, kol, n, 1).getValues();
-    for (let i = v.length - 1; i >= 0; i--) if (v[i][0] === 'TEST Claude') sh.deleteRow(i + 2);
+    for (let i = v.length - 1; i >= 0; i--) if (v[i][0] === 'TEST') sh.deleteRow(i + 2);
   });
 }
