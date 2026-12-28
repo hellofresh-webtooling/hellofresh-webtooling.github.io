@@ -386,7 +386,7 @@ table.ll thead th.fh {
 }
 
 table.ll tbody tr:hover td { background: var(--green-50) !important; }
-table.ll tbody tr:nth-child(even) td { background: #fbfcfa; }
+table.ll tbody tr:nth-child(even):where(:not([class*="rc-"])) td { background: #fbfcfa; }
 
 /* Rijkleurklassen — scherm én print */
 tr.rc-defect      td.colorable { background: #fecaca; }
@@ -429,6 +429,14 @@ tr.rc-verplaatst     td.colorable { background: #B2DFDB; }
   border-radius: 5px; background: #f8fafc; cursor: pointer;
   padding: 4px; text-align: center; color: #64748b;
 }
+.cp-custom {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: #64748b; cursor: pointer; padding: 2px 4px;
+}
+.cp-custom input { width: 44px; height: 24px; padding: 0; border: 1px solid #cbd5e1; border-radius: 5px; background: none; cursor: pointer; }
+.cp-wis.active { border-color: #334155; color: #334155; font-weight: 700; }
+.cp-wis.auto:hover { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.row-color-btn.no-color { background: linear-gradient(135deg, #fff 43%, #dc2626 43%, #dc2626 57%, #fff 57%) !important; }
 .cp-wis:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 td.flag.fc-laden_rit    { background: #FFF59D; }
 td.flag.fc-short_range  { background: #C5E1A5; }
@@ -1388,6 +1396,7 @@ body.qr-readonly .hdr h1::after {
         <div class="help-row"><span class="help-color" style="background:#FFF59D;border-color:#ca8a04"></span> <strong>Geel</strong> — chauffeur rijdt én laadt (<strong>Laden/Rit</strong>). Herkend via Quinyx diensttype.</div>
         <div class="help-row"><span class="help-color" style="background:#C5E1A5;border-color:#7cb342"></span> <strong>Groen</strong> — <strong>Short Range</strong> rit (eVito 140). "Short Range" verschijnt in bijzonderheden.</div>
         <div class="help-row"><span class="help-color" style="background:#81D4FA;border-color:#0891b2"></span> <strong>Lichtblauw</strong> — <strong>Damage Check</strong> dienst (alleen PM).</div>
+        <p style="margin-top:6px;font-size:12px;color:#718096">Kleur aanpassen of weghalen? Klik op het <strong>vierkantje onder het rijnummer</strong>: kies een kleur, <strong>Geen kleur</strong> of <strong>Automatische kleur</strong>. Een defect voertuig blijft bij "Geen kleur" rood. Voor alle ritten tegelijk: Beheer → 🎨 Uiterlijk → Rijkleuren (super-admin).</p>
       </div>
 
       <div class="help-section">
@@ -1579,18 +1588,16 @@ body.qr-readonly .hdr h1::after {
           <h2>&#128652; Wagenpark</h2>
           <div style="display:flex;align-items:center;gap:10px;margin-top:2px;flex-wrap:wrap">
             <div class="wp-stats" id="wp-stats">0 voertuigen</div>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <input type="text" id="wp-new-kenteken" placeholder="VKJ-49-G"
                 style="padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;width:118px;font-family:inherit;text-transform:uppercase;letter-spacing:0.5px;background:var(--surface)"
                 onkeydown="if(event.key==='Enter')addVehicleByKenteken()"
                 oninput="this.value=this.value.toUpperCase()">
               <button class="btn btn-gen" onclick="addVehicleByKenteken()" style="font-size:13px;padding:7px 16px">+ Toevoegen</button>
+              <label for="zebra-count-input" style="font-size:12px;color:var(--muted);white-space:nowrap;margin-left:4px">&#129021; Zebra's aanwezig:</label>
+              <input type="number" id="zebra-count-input" class="wp-zebra-input" min="0" value="0" onchange="updateZebraCount(this.value)">
             </div>
           </div>
-        </div>
-        <div class="wp-zebra-row">
-          <label for="zebra-count-input">&#129021; Zebra's aanwezig:</label>
-          <input type="number" id="zebra-count-input" class="wp-zebra-input" min="0" value="0" onchange="updateZebraCount(this.value)">
         </div>
       </div>
       <table class="wp">
@@ -2017,6 +2024,9 @@ const FLAG_COLORS_DEFAULT = {
   vergunning:   '#D1C4E9',
   van_gisteren: '#B2EBF2',
 };
+
+// Waarde van row._customColor als de automatische rijkleur bewust is weggehaald
+const GEEN_KLEUR = 'none';
 
 let BIJZ_MAX = 8;
 const BIJZ_MAX_DEFAULT = 8;
@@ -2588,6 +2598,15 @@ function generate(step = 1) {
   amRows.forEach((r, i) => r.nr = i + 1);
   pmRows.forEach((r, i) => r.nr = i + 1);
 
+  // Stap 2/3 bouwt de rijen opnieuw op: handmatige rijkleuren van stap 1/2 behouden.
+  // Niet bij stap 1 — dat is een nieuwe dag met dezelfde routenummers.
+  if (step > 1) {
+    [[rows.AM, amRows], [rows.PM, pmRows]].forEach(([oud, nieuw]) => {
+      const kleuren = new Map((oud || []).filter(r => r._customColor && r.route).map(r => [r.route, r._customColor]));
+      nieuw.forEach(r => { if (kleuren.has(r.route)) r._customColor = kleuren.get(r.route); });
+    });
+  }
+
   rows.AM = amRows;
   rows.PM = pmRows;
 
@@ -2918,10 +2937,10 @@ function buildRow(tab, idx, row) {
   return `<tr id="row-${tab}-${idx}" class="tab-${tab.toLowerCase()}">
     <td class="nr" style="text-align:center">
       <span>${row.nr}</span>
-      <button class="row-color-btn${row._customColor ? ' has-color' : ''}"
+      <button class="row-color-btn${row._customColor === GEEN_KLEUR ? ' no-color' : row._customColor ? ' has-color' : ''}"
         style="background:${row._customColor || 'transparent'}"
         onclick="openColorPicker('${tab}',${idx},this)"
-        title="Rij kleur instellen"></button>
+        title="Rijkleur aanpassen of weghalen"></button>
     </td>
     <td class="${tab === 'PM' ? '' : 'colorable'}" id="kv-${tab}-${idx}">
       <input type="text" value="${esc(row.kenteken)}" ${chg('kenteken')}
@@ -2976,13 +2995,13 @@ function updateRowColors(tab, idx) {
     tr.classList.add('rc-transport-only');
   } else if (row._nalevering && row.laden_rit) {
     tr.classList.add('rc-laden-nalevering');
-  } else if (row._nalevering) {
+  } else if (row._nalevering && FLAG_COLORS.nalevering) {
     tr.classList.add('rc-nalevering');
-  } else if (row.descNote) {
+  } else if (row.descNote && FLAG_COLORS.vergunning) {
     tr.classList.add('rc-vergunning');
-  } else if (row.laden_rit) {
+  } else if (row.laden_rit && FLAG_COLORS.laden_rit) {
     tr.classList.add('rc-laden_rit');
-  } else if (row.short_range) {
+  } else if (row.short_range && FLAG_COLORS.short_range) {
     tr.classList.add('rc-short_range');
   } else if (row.damage_check && tab === 'PM') {
     tr.classList.add('rc-damage-check');
@@ -3001,9 +3020,12 @@ function updateRowColors(tab, idx) {
     if (row[key] && FLAG_COLORS[key]) td.classList.add('fc-' + key);
   });
 
+  // 'Geen kleur' haalt de automatische kleur weg; DEFECT blijft altijd rood
+  if (row._customColor === GEEN_KLEUR && !row._defect) tr.classList.remove(...RC_CLASSES);
+
   // Handmatige kleur wint altijd — ook boven defect/nalevering
   const colorCells = tr.querySelectorAll('td.colorable');
-  if (row._customColor) {
+  if (row._customColor && row._customColor !== GEEN_KLEUR) {
     tr.classList.remove(...RC_CLASSES);
     colorCells.forEach(td => {
       td.style.setProperty('background', row._customColor, 'important');
@@ -4216,6 +4238,7 @@ function applyAdminConfig() {
 function injectDynamicColors() {
   let css = '';
   for (const [key, color] of Object.entries(FLAG_COLORS)) {
+    if (!color) continue; // kleur uitgezet
     const cls = key.replace(/_/g, '_');
     css += `tr.rc-${cls} td.colorable { background: ${color} !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }\n`;
   }
@@ -4336,7 +4359,7 @@ const FLAG_COLOR_LABELS = {
   nalevering:   'Nalevering',
   ruuvi:        'Ruuvi',
   eerste_dag:   'Eerste werkdag',
-  vergunning:   'Vergunning',
+  vergunning:   'Bijzonderheid rittenoverzicht',
   van_gisteren: 'Van gisteren',
 };
 
@@ -4363,8 +4386,10 @@ function renderAdminUiterlijk() {
     <div class="admin-color-row">
       <span class="admin-color-label">${FLAG_COLOR_LABELS[key] || key}</span>
       <input type="color" class="admin-color-swatch" id="admin-color-${key}" value="${FLAG_COLORS[key] || defColor}"
-        oninput="document.getElementById('admin-color-hex-${key}').textContent=this.value">
+        oninput="document.getElementById('admin-color-hex-${key}').textContent=this.value;document.getElementById('admin-color-off-${key}').checked=false">
       <span id="admin-color-hex-${key}" style="font-size:11px;color:#64748b;min-width:58px">${FLAG_COLORS[key] || defColor}</span>
+      <label style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer">
+        <input type="checkbox" id="admin-color-off-${key}" ${FLAG_COLORS[key] ? '' : 'checked'}> Geen kleur</label>
       <button class="admin-reset-btn" onclick="adminResetColor('${key}')">↩ Standaard</button>
     </div>`).join('');
 }
@@ -4402,6 +4427,8 @@ function adminResetColor(key) {
   const hex = document.getElementById('admin-color-hex-' + key);
   if (el)  el.value       = def;
   if (hex) hex.textContent = def;
+  const off = document.getElementById('admin-color-off-' + key);
+  if (off) off.checked = false;
 }
 
 function adminResetAllColors() {
@@ -4412,7 +4439,8 @@ async function adminSaveColors() {
   const newColors = {};
   Object.keys(FLAG_COLORS_DEFAULT).forEach(key => {
     const el = document.getElementById('admin-color-' + key);
-    newColors[key] = el ? el.value : FLAG_COLORS_DEFAULT[key];
+    const off = document.getElementById('admin-color-off-' + key);
+    newColors[key] = off && off.checked ? null : (el ? el.value : FLAG_COLORS_DEFAULT[key]);
   });
   Object.assign(FLAG_COLORS, newColors);
   adminConfig.flagColors = newColors;
@@ -4898,7 +4926,13 @@ function openColorPicker(tab, idx, btn) {
   popup.innerHTML = CUSTOM_COLORS.map(c =>
     `<div class="cp-swatch${current === c ? ' active' : ''}" style="background:${c}"
        onclick="setCustomColor('${tab}',${idx},'${c}')"></div>`
-  ).join('') + `<button class="cp-wis" onclick="setCustomColor('${tab}',${idx},'')">&#10005; Wissen</button>`;
+  ).join('') + `
+    <label class="cp-custom">Eigen kleur
+      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(current) ? current : '#ffffff'}"
+        onchange="setCustomColor('${tab}',${idx},this.value)">
+    </label>
+    <button class="cp-wis${current === GEEN_KLEUR ? ' active' : ''}" onclick="setCustomColor('${tab}',${idx},GEEN_KLEUR)">&#10005; Geen kleur</button>
+    <button class="cp-wis auto${!current ? ' active' : ''}" onclick="setCustomColor('${tab}',${idx},'')">&#8617; Automatische kleur</button>`;
 
   // eerst tonen zodat offsetHeight gemeten kan worden
   popup.classList.add('open');
@@ -4925,7 +4959,8 @@ function setCustomColor(tab, idx, color) {
     const btn = tr.querySelector('.row-color-btn');
     if (btn) {
       btn.style.background = color || 'transparent';
-      btn.classList.toggle('has-color', !!color);
+      btn.classList.toggle('has-color', !!color && color !== GEEN_KLEUR);
+      btn.classList.toggle('no-color', color === GEEN_KLEUR);
     }
   }
   document.getElementById('color-picker-popup').classList.remove('open');
